@@ -32,7 +32,7 @@
     "extraFields": []
   },
   "confluence": { "site": "", "space": "", "indexPageId": "" },
-  "build": { "skill": "" },
+  "build": { "skill": "", "designSkills": ["ui-ux-pro-max", "impeccable"] },
   "branchPattern": "feature/{key}-{title}",
   "autoTriggerAreas": ["*"],
   "watchEveryMinutes": 5,

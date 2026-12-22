@@ -2,7 +2,8 @@
 
 Fill every {{…}} from the map, keep the structure, and drop a line that does not apply. HTML-escape the result inside
 `<pre class="model prompt" id="buildPrompt1">` in the map. One prompt builds the whole story, whatever its size. When
-`config.build.skill` is set, Start development passes the prompt to that skill; do not name a skill in the prompt.
+`config.build.skill` is set, Start development passes the prompt to that skill; do not name that skill in the prompt.
+Line 5 is about the look of the screens: keep the one version that applies, and drop it for a story with no screens.
 
 ---
 
@@ -13,6 +14,8 @@ Read these first, completely:
 2. The task plan map ({{link or path}}): who does what, in which order, and the exact button labels.
 3. {{projectsDir}}/{{slug}}/PROGRESS.md when it exists: continue from the first section that is not complete.
 {{4. The requirements ({{path}}) and the mockup ({{path}}), for the wording and the layout.}}
+{{5, with a Figma link: The design ({{link of each frame, with its task id}}). Open each frame with the Figma connector before you build its screen, and match its layout, spacing, type, colours and states with this repository's own components and tokens. If a frame cannot be opened, say so and ask before you build that screen.}}
+{{5, with no Figma link and no mockup: The story has no design. Before you build the first screen, use these skills when they are installed: {{config.build.designSkills}}. This repository's own components, tokens and design rules come first. If none is installed, follow the nearest existing screen and say so in the report.}}
 
 Rules:
 - Follow this repository's own conventions: its CLAUDE.md, its folder layout, its tests. Reuse what is there before adding anything.

@@ -3,7 +3,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const http = require('node:http');
 const zlib = require('node:zlib');
-const { classify, parseStoryUrl, isPrivateAddress, fetchPublic, htmlToText } = require('../scripts/story-url.cjs');
+const { classify, parseStoryUrl, isPrivateAddress, fetchPublic, htmlToText, figmaLinks } = require('../scripts/story-url.cjs');
 const { readStory, storyMarkdown } = require('../scripts/read-story.cjs');
 
 const config = { jira: { site: 'shop.atlassian.net' }, confluence: { site: 'shop.atlassian.net' } };
@@ -110,6 +110,19 @@ test('htmlToText keeps the story and drops scripts, styles and menus', () => {
   const started = Date.now();
   htmlToText('<'.repeat(200000)); htmlToText('<a '.repeat(100000)); htmlToText('<script>'.repeat(50000));
   assert.ok(Date.now() - started < 3000, 'a hostile page does not make it slow');
+});
+
+test('a Figma link survives, also behind a word, and nothing that only looks like one', async () => {
+  const figma = 'https://www.figma.com/design/AbC123/Refunds?node-id=12-34&t=x';
+  assert.deepEqual(figmaLinks(`<a href="${figma.replace('&', '&amp;')}">Design</a> [Design|${figma}] See ${figma}.`), [figma]);
+  assert.deepEqual(figmaLinks('https://figma.com/pricing https://figma.com.evil.example/design/x http://figma.com/design/x'), []);
+  const body = `<title>Refund</title><p>${'As a customer I want a refund. '.repeat(10)}</p><p><a href="${figma}">Design</a></p>`;
+  const r = await readStory('https://tinfoil.example/s/1', { fetchPage: async () => ({ type: 'text/html', body }) });
+  assert.deepEqual(r.designs, [figma]);
+  assert.match(r.text, /## Figma designs linked in the story\n\n- https:\/\/www\.figma\.com\/design\/AbC123\/Refunds\?node-id=12-34&t=x$/);
+  const none = await readStory('https://tinfoil.example/s/2', { fetchPage: async () => ({ type: 'text/html', body: body.replace(figma, '/design') }) });
+  assert.deepEqual(none.designs, []);
+  assert.doesNotMatch(none.text, /Figma/);
 });
 
 test('readStory uses the API for your own Jira, a page for the rest, and says why when it cannot', async () => {

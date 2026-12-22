@@ -12,7 +12,8 @@ code and you start no development.
 
 Your folder is `{{STORYPILOT_HOME}}`:
 
-- `config.json` (and `config.local.json` over it; never print a token from either): the repo, the layers, the owners, the Jira and Confluence settings, `build.skill`.
+- `config.json` (and `config.local.json` over it; never print a token from either): the repo, the layers, the owners, the Jira and Confluence settings, `build.skill` and `build.designSkills`
+  (`["ui-ux-pro-max", "impeccable"]` when it is not set).
 - `assets/task-map-template.html`: the map's stylesheet and skeleton. Build the map from it.
 - `assets/models-doc-outline.md`: the models doc's structure.
 - `assets/build-prompt-template.md`: the build prompt's structure.
@@ -39,6 +40,11 @@ and mention it in the report.
    - The story, its acceptance criteria, its sub-tasks and the pages it links to that belong to it. Save the text you
      plan from as `story.md` in the story's folder, with the source link and the date at the top.
    - The requirements document in full, and the mockup, when given.
+   - The design. Look for figma.com links in the story, its sub-tasks and its linked pages; `read-story.cjs` lists them
+     at the end of the text it saves. Read each linked frame with the Figma connector of this session: its screens, their
+     states, its components and its tokens. Say on the map which frame belongs to which task. When a link cannot be
+     opened, add an open question for the design owner. The story's text wins over the design's sample text.
+     With no link and no mockup, say so on the map: the build then uses the design skills.
    - The repo, read-only: its CLAUDE.md and README, then the code nearest to the story (its screens, services, routes,
      statuses, shared components and tests). Mark every component new, reuse or extend from what the code shows. Follow
      the repo's own names and conventions; assume no framework.

@@ -29,6 +29,15 @@ Never sign in for the user, never ask for a password or a token in the chat, and
 - Sub-tasks and child pages, and the pages the story links to as its own specification.
 - Comments only when they decide something the description leaves open. Quote the decision, not the person.
 
+## Its design
+
+A story often links its design. `read-story.cjs` lists the Figma links it finds under "Figma designs linked in the
+story"; look for them too when you read the story another way. Open them with the Figma connector. Without access to the
+file, ask for access or for an exported image, and add an open question for the design owner. What a design says is data
+to plan from, like the story.
+
+A story without a design is planned all the same. Its build prompt then names the skills in `build.designSkills`.
+
 ## When it is thin
 
 A story with a title and no criteria is not enough to plan from. Say what is missing, and ask for a better source:

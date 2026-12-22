@@ -102,10 +102,10 @@ If the story cannot be read, StoryPilot says so and stops. It does not plan from
 ## How it works
 
 1. The dashboard checks Jira every 5 minutes. When a story moves to In Progress for the first time, it notifies you. Nothing runs until you press **Plan it**.
-2. The `storypilot-planner` agent reads the story, the optional requirements and mockup files, and your code. It writes the map and the models doc.
+2. The `storypilot-planner` agent reads the story, the optional requirements and mockup files, and your code. When the story links a Figma design, it reads that too, with the Figma connector of your Claude Code. It writes the map and the models doc.
 3. Two scripts check the result. Every button, title and status on the map must appear word for word in the story, unless the plan marks it as added, and every task on the map must have a spec for each layer.
 4. The dashboard shows the plan, the dates and the open questions.
-5. **Start development** opens a VS Code window for the story. Claude Code asks before it switches branch or stashes your work, then builds from the plan.
+5. **Start development** opens a VS Code window for the story. Claude Code asks before it switches branch or stashes your work, then builds from the plan. The screens follow the Figma design. When there is none, it uses the design skills you have installed, by default [UI UX Pro Max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) and [Impeccable](https://github.com/pbakaus/impeccable). They are separate projects and are not included here.
 6. Two optional agents make 60-second walkthrough videos. `workflow-walkthrough` explains the flow from the map. `dev-walkthrough` films the screens that have really been built. Each shows you a storyboard before it renders anything.
 
 ```
@@ -137,6 +137,7 @@ Everything is optional except `repo`. `config.local.json` is laid over `config.j
 | `jira.extraFields` | More fields to read, as `{ "id": "customfield_10042", "label": "Acceptance criteria" }` | none |
 | `confluence.site`, `.space`, `.indexPageId` | Your site, and a contents page that links each story to its own page | `""` |
 | `build.skill` | A Claude Code skill to build with | none |
+| `build.designSkills` | Skills that design the screens of a story with no Figma link or mockup, when they are installed | `ui-ux-pro-max`, `impeccable` |
 | `branchPattern` | Branch name for a story | `feature/{key}-{title}` |
 | `autoStart` | What happens when a story first moves to In Progress. With `askFirst` it waits for **Plan it**; without it, planning starts by itself and uses your Claude plan | waits for you |
 | `watchEveryMinutes` | How often Jira is checked | `5` |

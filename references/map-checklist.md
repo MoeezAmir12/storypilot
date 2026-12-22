@@ -37,6 +37,7 @@ Every map has each item below, in this order. Build it from `assets/task-map-tem
 
 - [ ] ONE prompt for the whole story, whatever its size, in `<pre class="model prompt" id="buildPrompt1">` with a copy button. It goes section by section and logs each one in PROGRESS.md, so a long story continues in a second session.
 - [ ] It names the models doc first, then the map.
+- [ ] For a story with screens: the Figma frames, each with its task, or the design skills when the story has no design.
 
 ## Fine print
 

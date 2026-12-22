@@ -42,6 +42,7 @@ test('checkConfig names each wrong value', () => {
   const problems = checkConfig(merge(DEFAULTS, { dashboardPort: 80, projectsDir: '../x', owners: [{ id: 'be', label: 'Backend' }],
     jira: { site: 'not a host', deployment: 'server', titlePattern: '(?<title>.+)' } })).join('\n');
   for (const word of ['dashboardPort', 'projectsDir', 'owners', 'jira.site', 'jira.deployment', 'jira.titlePattern']) assert.match(problems, new RegExp(word.replace('.', '\\.')));
+  assert.match(checkConfig(merge(DEFAULTS, { build: { designSkills: ['ok', 'not a name'] } })).join(), /build\.designSkills/);
   assert.match(checkConfig(merge(DEFAULTS, { jira: { titlePattern: '(' } })).join(), /not a valid regular expression/);
 });
 

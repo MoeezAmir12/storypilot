@@ -254,4 +254,8 @@ function htmlToText(html, maxChars = 200000) {
   return { title: decodeEntities(title).replace(/\s+/g, ' ').trim().slice(0, 300), text: clean };
 }
 
-module.exports = { parseStoryUrl, classify, isPrivateAddress, publicAddresses, fetchPublic, htmlToText, decodeEntities, BlockedError, TOOLS };
+const FIGMA_RE = /https:\/\/(?:www\.)?figma\.com\/(?:design|file|proto|board|make|slides)\/[^\s"'<>|\[\](){}]{1,500}/gi;
+/** The Figma links in a story's own markup, once each and at most 20: a page's readable text loses the ones behind a word. */
+const figmaLinks = raw => [...new Set((String(raw || '').slice(0, 2000000).match(FIGMA_RE) || []).map(u => decodeEntities(u).replace(/[.,;:!?]+$/, '')))].slice(0, 20);
+
+module.exports = { figmaLinks, parseStoryUrl, classify, isPrivateAddress, publicAddresses, fetchPublic, htmlToText, decodeEntities, BlockedError, TOOLS };

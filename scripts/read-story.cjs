@@ -15,7 +15,7 @@
  */
 const fs = require('fs');
 const path = require('path');
-const { classify, fetchPublic, htmlToText } = require('./story-url.cjs');
+const { classify, fetchPublic, htmlToText, figmaLinks } = require('./story-url.cjs');
 const atlassian = require('./atlassian.cjs');
 
 const MIN_TEXT = 200; // shorter than this, a page is a login screen or an empty script shell, not a story
@@ -40,14 +40,19 @@ async function readStory(raw, { creds = null, config = {}, request, fetchPage = 
   const c = classify(raw, config);
   if (!c) return { ok: false, kind: null, label: '', reason: 'Paste the full link of the story, starting with https://.', next: '' };
   const no = (reason, extra) => ({ ok: false, kind: c.kind, label: c.label, url: c.url, reason, next: howElse(c), ...extra });
-  const yes = (how, title, text) => ({ ok: true, kind: c.kind, label: c.label, url: c.url, how, title: String(title || '').slice(0, 300), text });
+  // raw: the story as it came, so that a Figma link behind a word such as "Design" is kept
+  const yes = (how, title, text, raw = text) => {
+    const designs = figmaLinks(raw);
+    return { ok: true, kind: c.kind, label: c.label, url: c.url, how, title: String(title || '').slice(0, 300), designs,
+      text: designs.length ? `${text}\n\n## Figma designs linked in the story\n\n${designs.map(u => `- ${u}`).join('\n')}` : text };
+  };
 
   if (c.own && creds && c.id && !c.folder) {
     try {
       if (c.kind === 'jira') { const i = await atlassian.readIssue(creds, c.id, config, request); return yes('Jira REST API', i.title, i.text); }
       const p = await atlassian.readPage({ ...creds, host: c.authority }, c.id, request);
       const { text } = htmlToText(p.html);
-      return text ? yes('Confluence REST API', p.title, text) : no('The Confluence page is empty.');
+      return text ? yes('Confluence REST API', p.title, text, p.html) : no('The Confluence page is empty.');
     } catch (e) {
       return no(e.status === 404 ? `${c.label} has no ${c.id}, or your account cannot see it.` : e.status === 401 || e.status === 403 ? `${c.host} did not accept the saved token.` : `${e.message}.`);
     }
@@ -67,7 +72,7 @@ async function readStory(raw, { creds = null, config = {}, request, fetchPage = 
     const page = r.type === 'text/html' || r.type === 'application/xhtml+xml' ? htmlToText(r.body) : { title: '', text: r.body.trim().slice(0, 200000) };
     if (looksLikeSignIn(page.title, page.text)) return no('The page asks for a sign-in.');
     if (page.text.length < MIN_TEXT) return no('The page has almost no text: it is behind a sign-in, or it builds itself with scripts.');
-    return yes('Public page', page.title, page.text);
+    return yes('Public page', page.title, page.text, r.body);
   } catch (e) {
     if (e.code === 'BLOCKED') return no(e.message, { blocked: true });
     return no(c.api && e.status === 404 ? 'The issue is private or does not exist.' : e.message);

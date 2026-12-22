@@ -15,6 +15,7 @@ const DEFAULTS = Object.freeze({
   projectsDir: '.storypilot',
   dashboardPort: 4680,
   edition: 'dev',
+  build: { skill: '', designSkills: ['ui-ux-pro-max', 'impeccable'] },
   layers: [
     { id: 'FE', label: 'Frontend' },
     { id: 'BE', label: 'Backend' },
@@ -93,6 +94,10 @@ function checkConfig(config) {
     if (!Array.isArray(list) || !list.length || !list.every(x => x && /^[A-Z][A-Z0-9]{0,7}$/.test(x.id || '') && typeof x.label === 'string' && x.label.trim())) {
       problems.push(`${name} must be a list of {"id": "BE", "label": "Backend"} entries (ids in capitals).`);
     } else if (new Set(list.map(x => x.id)).size !== list.length) problems.push(`${name} has the same id twice.`);
+  }
+  const skills = (config.build || {}).designSkills;
+  if (skills !== undefined && !(Array.isArray(skills) && skills.every(s => /^[a-z0-9][a-z0-9:_-]{0,63}$/i.test(s)))) {
+    problems.push('build.designSkills must be a list of skill names, for example ["ui-ux-pro-max", "impeccable"].');
   }
   if (/^[\\/]|^[a-z]:|\.\./i.test(String(config.projectsDir || ''))) problems.push('projectsDir must be a folder inside the repo, for example .storypilot.');
   return problems;
