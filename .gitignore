@@ -1,0 +1,16 @@
+# Your settings and tokens
+config.json
+config.local.json
+.env
+.env.*
+
+# What the dashboard keeps while it runs: stories, inputs, a saved token
+state/
+*.log
+
+# A project's own story folders, when StoryPilot plans itself
+.storypilot/
+
+node_modules/
+.DS_Store
+Thumbs.db

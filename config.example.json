@@ -1,0 +1,52 @@
+{
+  "repo": "",
+  "baseBranch": "main",
+  "projectName": "",
+  "groupLabel": "",
+  "projectsDir": ".storypilot",
+  "publish": "auto",
+  "dashboardPort": 4680,
+  "edition": "dev",
+  "layers": [
+    { "id": "FE", "label": "Frontend" },
+    { "id": "BE", "label": "Backend" },
+    { "id": "WF", "label": "Workflow" },
+    { "id": "PRD", "label": "Product" }
+  ],
+  "owners": [
+    { "id": "PRD", "label": "Product" },
+    { "id": "FE", "label": "Frontend" },
+    { "id": "BE", "label": "Backend" },
+    { "id": "WF", "label": "Workflow" },
+    { "id": "DES", "label": "Design" },
+    { "id": "QA", "label": "QA" }
+  ],
+  "jira": {
+    "site": "",
+    "deployment": "cloud",
+    "projects": [],
+    "storyJql": "",
+    "inProgressStatus": "In Progress",
+    "titlePattern": "",
+    "storyWord": "Story",
+    "extraFields": []
+  },
+  "confluence": { "site": "", "space": "", "indexPageId": "" },
+  "build": { "skill": "" },
+  "branchPattern": "feature/{key}-{title}",
+  "autoTriggerAreas": ["*"],
+  "watchEveryMinutes": 5,
+  "checkEveryMinutes": 1440,
+  "autoStart": { "enabled": true, "askFirst": true, "model": "sonnet" },
+  "planIt": { "firstTurnModel": "sonnet" },
+  "claudeBridge": { "enabled": false, "everyMinutes": 1440 },
+  "claudeExe": "",
+  "notifications": true,
+  "notifyOnNew": true,
+  "notifyOnReady": true,
+  "openDashboardOnNew": true,
+  "reminders": { "enabled": true, "everyMinutes": 10, "until": "13:30" },
+  "windows": { "dismissButton": false },
+  "git": { "autostashHook": false, "localPaths": [] },
+  "walkthroughs": { "root": "", "demoUrls": [] }
+}

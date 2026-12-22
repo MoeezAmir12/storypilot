@@ -1,0 +1,1553 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>StoryPilot</title>
+<meta name="sp-token" content="__SP_TOKEN__">
+<link rel="icon" href="data:,">
+<style>
+/*
+  StoryPilot dashboard. Design read: a working dashboard for developers and leads, calm and
+  precise, slate neutrals with one emerald accent. System fonts only (the page's CSP allows no external files).
+  Shape rule: cards 12px, controls 8px, status pills fully round. Semantic colours (amber = needs you, blue = Jira in
+  progress) appear only on status, never as decoration.
+*/
+:root{
+  --bg:#F5F7FA; --surface:#FFFFFF; --surface-2:#F0F3F7; --surface-3:#E7ECF2;
+  --ink:#0F172A; --ink-2:#475569; --ink-3:#5B6779;
+  --rule:#E2E8F0; --rule-strong:#CBD5E1;
+  --accent:#047857; --accent-hover:#065F46; --accent-ink:#FFFFFF; --accent-soft:#E7F6EF; --accent-line:#A7DCC4;
+  --done:#047857; --done-bg:#E7F6EF;
+  --wait:#92400E; --wait-bg:#FDF1D8; --wait-line:#F2C46A;
+  --info:#1D4ED8; --info-bg:#E3ECFD;
+  --bad:#B42318; --bad-bg:#FDE8E6;
+  --idle:#5B6779; --idle-bg:#EEF1F5;
+  --shadow:0 1px 2px rgba(15,23,42,.05),0 4px 16px -6px rgba(15,23,42,.08);
+  --shadow-pop:0 24px 64px -16px rgba(15,23,42,.35);
+  --sans:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+  --display:"Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+  --mono:"Cascadia Mono","Cascadia Code",ui-monospace,Consolas,"SFMono-Regular",monospace;
+  --r-card:12px; --r-ctl:8px;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0B1019; --surface:#121925; --surface-2:#18212F; --surface-3:#202B3B;
+    --ink:#E7ECF4; --ink-2:#A9B4C4; --ink-3:#8D99AB;
+    --rule:#212B3A; --rule-strong:#2F3B4E;
+    --accent:#34D399; --accent-hover:#6EE7B7; --accent-ink:#052E1F; --accent-soft:#0E2A22; --accent-line:#1E6B52;
+    --done:#34D399; --done-bg:#0E2A22;
+    --wait:#FBBF24; --wait-bg:#2E2309; --wait-line:#8A6514;
+    --info:#93C5FD; --info-bg:#14213D;
+    --bad:#FCA5A5; --bad-bg:#3A1717;
+    --idle:#A3AEBF; --idle-bg:#1B2433;
+    --shadow:0 1px 2px rgba(0,0,0,.4),0 6px 20px -8px rgba(0,0,0,.5);
+    --shadow-pop:0 28px 70px -12px rgba(0,0,0,.7);
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0B1019; --surface:#121925; --surface-2:#18212F; --surface-3:#202B3B;
+  --ink:#E7ECF4; --ink-2:#A9B4C4; --ink-3:#8D99AB;
+  --rule:#212B3A; --rule-strong:#2F3B4E;
+  --accent:#34D399; --accent-hover:#6EE7B7; --accent-ink:#052E1F; --accent-soft:#0E2A22; --accent-line:#1E6B52;
+  --done:#34D399; --done-bg:#0E2A22;
+  --wait:#FBBF24; --wait-bg:#2E2309; --wait-line:#8A6514;
+  --info:#93C5FD; --info-bg:#14213D;
+  --bad:#FCA5A5; --bad-bg:#3A1717;
+  --idle:#A3AEBF; --idle-bg:#1B2433;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 6px 20px -8px rgba(0,0,0,.5);
+  --shadow-pop:0 28px 70px -12px rgba(0,0,0,.7);
+}
+
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 var(--sans);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+h1,h2,h3{margin:0;font-family:var(--display);text-wrap:balance}
+p{margin:0}
+a{color:var(--accent);text-underline-offset:3px;text-decoration-thickness:1px}
+a:hover{color:var(--accent-hover)}
+.mono{font-family:var(--mono);font-size:.88em}
+.muted{color:var(--ink-2)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+
+/* ---- top bar ---- */
+.topbar{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:saturate(160%) blur(10px);-webkit-backdrop-filter:saturate(160%) blur(10px);border-bottom:1px solid var(--rule)}
+.topbar-in{max-width:1320px;margin:0 auto;height:64px;padding:0 24px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.mark{width:32px;height:32px;border-radius:var(--r-ctl);background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font:700 13px/1 var(--display);letter-spacing:.02em;flex:none}
+.brand-text{display:flex;flex-direction:column;line-height:1.2;min-width:0}
+.brand-text b{font:650 15.5px/1.2 var(--display)}
+.brand-text span{font-size:12.5px;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top-actions{display:flex;align-items:center;gap:12px}
+.sync{font-size:13px;color:var(--ink-2);white-space:nowrap}
+
+/* ---- buttons ---- */
+.btn{font:600 14px/1 var(--sans);min-height:40px;padding:0 16px;border-radius:var(--r-ctl);border:1px solid var(--rule-strong);background:var(--surface);color:var(--ink);cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:background-color .16s ease,border-color .16s ease,color .16s ease,transform .08s ease}
+.btn:hover{border-color:var(--ink-3);background:var(--surface-2)}
+.btn:active{transform:translateY(1px)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.primary:hover{background:var(--accent-hover);border-color:var(--accent-hover)}
+.btn.quiet{border-color:transparent;background:transparent;color:var(--ink-2)}
+.btn.quiet:hover{background:var(--surface-2);color:var(--ink)}
+.btn.link{min-height:32px;padding:0 4px;border:0;background:none;color:var(--accent);font-weight:600}
+.btn.link:hover{text-decoration:underline;background:none}
+.btn:disabled{cursor:not-allowed;opacity:.55;transform:none}
+
+/* ---- layout ---- */
+.layout{max-width:1320px;margin:0 auto;padding:28px 24px 72px;display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:28px;align-items:start}
+.main-col{display:flex;flex-direction:column;gap:20px;min-width:0}
+.page-head{display:flex;flex-direction:column;gap:4px}
+.page-head p{max-width:65ch}
+.page-head h1{font-size:26px;font-weight:650;letter-spacing:-.015em}
+.byline{margin-top:2px;font-size:13px;color:var(--ink-3)}
+.byline b{color:var(--accent);font-weight:600}
+
+/* ---- plan from a story URL ---- */
+.urlbox{background:var(--surface);border:1px solid var(--rule);border-radius:var(--r-card);box-shadow:var(--shadow);padding:14px 16px}
+.urlbox form{display:flex;flex-direction:column;gap:12px}
+.url-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px}
+.url-row label{font-weight:600;font-size:14.5px;white-space:nowrap}
+.url-found{display:flex;flex-direction:column;gap:12px;border-top:1px solid var(--rule);padding-top:12px}
+.url-read{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;font-size:13.5px}
+.url-found .result{font-family:var(--sans);font-size:13px}
+.url-found textarea{min-height:140px;resize:vertical}
+@media (max-width:760px){.url-row{grid-template-columns:minmax(0,1fr)}}
+
+/* ---- area filter ---- */
+.modules{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font:600 13.5px/1 var(--sans);min-height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--rule-strong);background:var(--surface);color:var(--ink-2);cursor:pointer;display:inline-flex;align-items:center;gap:8px;transition:background-color .16s ease,border-color .16s ease,color .16s ease}
+.chip:hover{border-color:var(--ink-3);color:var(--ink)}
+.chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--surface)}
+.chip .count{font:500 12px/1 var(--mono);opacity:.8}
+.group-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:12px 22px;background:var(--surface-2);border-top:1px solid var(--rule)}
+.group-head:first-child{border-top:0}
+.group-head h2{font-size:14.5px;font-weight:650}
+.group-head span{font-size:12.5px;color:var(--ink-3)}
+
+/* ---- stats ---- */
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.stat{background:var(--surface);border:1px solid var(--rule);border-radius:var(--r-card);padding:14px 16px 13px;display:flex;flex-direction:column;gap:2px;box-shadow:var(--shadow)}
+.stat b{font:600 28px/1.15 var(--display);font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.stat b small{font:500 13px var(--sans);color:var(--ink-3);margin-left:4px;letter-spacing:0}
+.stat span{font-size:13px;color:var(--ink-2)}
+.stat.attn{border-color:var(--wait-line);background:var(--wait-bg)}
+.stat.attn b,.stat.attn span{color:var(--wait)}
+
+/* ---- notices ---- */
+.notice{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;border:1px solid var(--rule-strong);border-left:3px solid var(--wait);background:var(--surface);border-radius:var(--r-ctl);padding:11px 14px;font-size:14px}
+.notice.bad{border-left-color:var(--bad)}
+.notice p{flex:1 1 360px}
+
+/* ---- story list ---- */
+.list{background:var(--surface);border:1px solid var(--rule);border-radius:var(--r-card);box-shadow:var(--shadow);overflow:hidden}
+.story{display:grid;grid-template-columns:88px minmax(0,1fr) auto;gap:6px 18px;padding:20px 22px;border-top:1px solid var(--rule);position:relative;transition:background-color .2s ease}
+.story:first-child{border-top:0}
+.story:hover{background:color-mix(in srgb,var(--surface-2) 55%,var(--surface))}
+.story.attn{box-shadow:inset 3px 0 0 var(--wait)}
+.story.flash{background:var(--accent-soft);box-shadow:inset 3px 0 0 var(--accent)}
+.us{font:600 13px/1.3 var(--mono);color:var(--accent);padding-top:3px;overflow-wrap:anywhere}
+.story-main{display:flex;flex-direction:column;gap:12px;min-width:0}
+.story-title h3{font-size:16.5px;font-weight:600;line-height:1.35;overflow-wrap:anywhere}
+.subtickets{margin-top:4px;display:flex;flex-direction:column;gap:2px;font-size:13px;color:var(--ink-2)}
+.subtickets a{font-family:var(--mono);font-size:12.5px}
+.story-actions{display:flex;flex-direction:column;align-items:flex-end;gap:6px;min-width:168px}
+.story-actions .btn:not(.link){width:100%}
+
+/* three-stage track: Jira, Artifacts, Development */
+.track{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0}
+.stage{position:relative;padding:0 14px 0 0;min-width:0}
+.stage-head{display:flex;align-items:center;gap:8px;margin-bottom:5px}
+.stage-head::after{content:"";flex:1;height:2px;border-radius:2px;background:var(--rule);margin-left:4px}
+.stage:last-child .stage-head::after{display:none}
+.stage.done .stage-head::after{background:var(--accent-line)}
+.node{width:12px;height:12px;border-radius:50%;flex:none;border:2px solid var(--rule-strong);background:var(--surface)}
+.stage.done .node{background:var(--done);border-color:var(--done)}
+.stage.active .node{border-color:var(--info);background:var(--info-bg)}
+.stage.wait .node{border-color:var(--wait);background:var(--wait-bg)}
+.stage-label{font-size:11.5px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--ink-3)}
+.stage-value{display:flex;flex-direction:column;gap:3px;font-size:13.5px;min-width:0}
+.stage-value .strong{font-weight:600;color:var(--ink)}
+.stage.wait .stage-value .strong{color:var(--wait)}
+.stage.active .stage-value .strong{color:var(--info)}
+.stage.done .stage-value .strong{color:var(--done)}
+.stage-links{display:flex;flex-wrap:wrap;gap:2px 12px}
+.branch{font:500 12.5px/1.4 var(--mono);color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+.small{font-size:12.5px;color:var(--ink-2)}
+.pill{display:inline-flex;align-items:center;width:fit-content;max-width:100%;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:600;line-height:1.5;overflow-wrap:anywhere}
+.pill.done{color:var(--done);background:var(--done-bg)}
+.pill.info{color:var(--info);background:var(--info-bg)}
+.pill.wait{color:var(--wait);background:var(--wait-bg)}
+.pill.idle{color:var(--idle);background:var(--idle-bg)}
+
+/* loading + empty */
+.skeleton{padding:20px 22px;border-top:1px solid var(--rule);display:grid;grid-template-columns:88px 1fr 168px;gap:18px}
+.skeleton:first-child{border-top:0}
+.bar{height:12px;border-radius:6px;background:var(--surface-3)}
+.empty{padding:40px 24px;text-align:center;display:flex;flex-direction:column;gap:6px;align-items:center}
+
+/* ---- right rail ---- */
+.rail{position:sticky;top:88px;display:flex;flex-direction:column;gap:16px}
+.card{background:var(--surface);border:1px solid var(--rule);border-radius:var(--r-card);box-shadow:var(--shadow);padding:18px}
+.card h2{font-size:15.5px;font-weight:650;margin-bottom:12px}
+.watch-state{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:var(--r-ctl);background:var(--surface-2);font-weight:600;font-size:14px;margin-bottom:12px}
+.watch-state .dot{width:9px;height:9px;border-radius:50%;flex:none;background:var(--idle)}
+.watch-state.on .dot{background:var(--done);box-shadow:0 0 0 4px var(--done-bg)}
+.watch-state.off .dot{background:var(--wait);box-shadow:0 0 0 4px var(--wait-bg)}
+.watch-state.bad .dot{background:var(--bad);box-shadow:0 0 0 4px var(--bad-bg)}
+@media (prefers-reduced-motion:no-preference){
+  .watch-state.on .dot{animation:beat 2.4s ease-in-out infinite}
+  @keyframes beat{50%{box-shadow:0 0 0 7px transparent}}
+}
+.facts{margin:0 0 14px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:7px 14px;font-size:13.5px}
+.facts dt{color:var(--ink-3)}
+.facts dd{margin:0;color:var(--ink);overflow-wrap:anywhere}
+.card .btn{width:100%}
+.card-actions{display:flex;flex-direction:column;gap:6px}
+.status-chip{min-height:40px;width:100%;display:flex;align-items:center;justify-content:center;gap:8px;border-radius:var(--r-ctl);font-weight:600;font-size:14px;padding:0 14px;white-space:nowrap}
+.status-chip.active{color:var(--info);background:var(--info-bg)}
+.status-chip.done{color:var(--done);background:var(--done-bg)}
+.watch-note{font-size:13px;color:var(--ink-2);margin:-2px 0 12px}
+
+.flow{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.flow li{display:grid;grid-template-columns:24px minmax(0,1fr);gap:12px;position:relative;padding-bottom:16px}
+.flow li:last-child{padding-bottom:0}
+.flow li::before{content:"";position:absolute;left:11px;top:26px;bottom:2px;width:2px;background:var(--rule);border-radius:2px}
+.flow li:last-child::before{display:none}
+.flow .n{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font:600 12px/1 var(--mono);background:var(--accent-soft);color:var(--accent);border:1px solid var(--accent-line)}
+.flow b{display:block;font-size:14px;font-weight:600;line-height:1.35;margin-top:2px}
+.flow p{font-size:13px;color:var(--ink-2);margin-top:2px}
+.byhand{margin-top:14px;padding-top:14px;border-top:1px solid var(--rule);font-size:13px;color:var(--ink-2)}
+.byhand code{font-family:var(--mono);font-size:12px;background:var(--surface-2);border:1px solid var(--rule);border-radius:6px;padding:1px 6px;color:var(--ink)}
+
+/* ---- dialogs ---- */
+dialog{border:1px solid var(--rule-strong);border-radius:var(--r-card);background:var(--surface);color:var(--ink);padding:0;width:min(600px,calc(100vw - 32px));max-height:calc(100dvh - 32px);box-shadow:var(--shadow-pop)}
+dialog::backdrop{background:rgba(8,12,20,.5);backdrop-filter:blur(2px)}
+@media (prefers-reduced-motion:no-preference){
+  dialog[open]{animation:pop .18s cubic-bezier(.16,1,.3,1)}
+  @keyframes pop{from{opacity:0;transform:translateY(8px) scale(.985)}}
+  .story.flash{animation:arrive 1.6s ease-out 1}
+  @keyframes arrive{0%{background:color-mix(in srgb,var(--accent) 22%,var(--surface))}}
+}
+dialog form{display:flex;flex-direction:column;gap:16px;padding:24px}
+dialog h2{font-size:19px;font-weight:650}
+.field{display:flex;flex-direction:column;gap:6px}
+.field label{font-weight:600;font-size:13.5px}
+.field .help{font-size:12.5px;color:var(--ink-2)}
+input,select,textarea{font:inherit;font-size:14px;min-height:44px;padding:8px 12px;border:1px solid var(--rule-strong);border-radius:var(--r-ctl);background:var(--surface);color:var(--ink);width:100%;transition:border-color .16s ease,box-shadow .16s ease}
+input:hover,select:hover,textarea:hover{border-color:var(--ink-3)}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+input[readonly]{background:var(--surface-2);color:var(--ink-2)}
+.opt{font-weight:500;color:var(--ink-3);font-size:12.5px;margin-left:6px}
+input[type=file]{padding:6px 8px;cursor:pointer}
+input[type=file]::file-selector-button{font:600 13px var(--sans);border:1px solid var(--rule-strong);border-radius:6px;background:var(--surface-2);color:var(--ink);padding:7px 12px;margin-right:12px;cursor:pointer}
+.regen{border:1px solid var(--wait-line);background:var(--wait-bg);border-radius:var(--r-ctl);padding:10px 12px}
+.note{font-size:13px;color:var(--ink-2);background:var(--surface-2);border:1px solid var(--rule);border-radius:var(--r-ctl);padding:10px 12px}
+.check{display:flex;gap:10px;align-items:flex-start;font-size:13.5px;cursor:pointer}
+.check input{width:18px;min-height:18px;height:18px;margin-top:2px;flex:none;accent-color:var(--accent)}
+.errors{color:var(--bad);font-size:13.5px;margin:0;padding-left:18px}
+.result{font-size:12.5px;background:var(--surface-2);border:1px solid var(--rule);border-radius:var(--r-ctl);padding:10px 12px;white-space:pre-wrap;overflow-wrap:anywhere;font-family:var(--mono);max-height:220px;overflow:auto}
+.dlg-actions{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end;padding-top:4px}
+details summary{cursor:pointer;font-size:13px;color:var(--ink-2)}
+details[open] summary{margin-bottom:8px}
+
+/* ---- walkthrough videos, agents, edition ---- */
+.vid{display:flex;flex-wrap:wrap;align-items:center;gap:2px 10px;margin-top:6px;padding-top:6px;border-top:1px dashed var(--rule);font-size:12.5px;color:var(--ink-2);min-width:0}
+.vid .vid-name{font-weight:600;color:var(--ink);display:inline-flex;align-items:center;gap:6px}
+.vid .vid-name::before{content:"";width:0;height:0;border-style:solid;border-width:5px 0 5px 8px;border-color:transparent transparent transparent var(--accent)}
+.vid a,.vid .btn.link{font-size:12.5px;min-height:32px}
+.btn.mini{min-height:32px;padding:0 12px;font-size:12.5px;border-radius:8px}
+.edition{font:600 11.5px/1 var(--sans);letter-spacing:.04em;text-transform:uppercase;padding:6px 10px;border-radius:999px;background:var(--accent-soft);color:var(--accent);border:1px solid var(--accent-line);white-space:nowrap}
+.agents{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px}
+.agents li{display:flex;flex-direction:column;gap:2px}
+.agents b{font:600 13px/1.3 var(--mono);color:var(--ink)}
+.agents p{font-size:13px;color:var(--ink-2)}
+.agents .tag{font:600 11px/1 var(--sans);color:var(--accent);text-transform:uppercase;letter-spacing:.04em}
+
+/* ---- open questions (amber: they need someone to answer them) ---- */
+a.btn{text-decoration:none}
+.qline{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin-top:6px}
+.qcount{font:600 11.5px/1 var(--mono);padding:3px 7px;border-radius:999px;background:var(--wait-bg);color:var(--wait)}
+dialog.wide{width:min(780px,calc(100vw - 32px))}
+.qfilter{display:flex;flex-wrap:wrap;gap:6px}
+.qfilter .chip{min-height:32px;padding:0 12px;font-size:12.5px}
+.qlist{max-height:min(50dvh,520px);overflow:auto;border:1px solid var(--rule);border-radius:var(--r-ctl);background:var(--surface)}
+.qgroup h3{position:sticky;top:0;z-index:1;font:650 11.5px/1.3 var(--sans);letter-spacing:.04em;text-transform:uppercase;color:var(--ink-3);background:var(--surface-2);padding:9px 14px;border-bottom:1px solid var(--rule)}
+.qgroup ol{list-style:none;margin:0;padding:0}
+.q{display:grid;grid-template-columns:42px minmax(0,1fr);gap:10px;padding:11px 14px;border-bottom:1px solid var(--rule)}
+.qgroup:last-child .q:last-child{border-bottom:0}
+.qid{font:600 12.5px/1.55 var(--mono);color:var(--accent)}
+.q p{font-size:13.5px;line-height:1.55;color:var(--ink);overflow-wrap:anywhere}
+.qmeta{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;margin-top:6px}
+.who{font:600 11px/1 var(--sans);padding:4px 8px;border-radius:999px;background:var(--surface-3);color:var(--ink-2)}
+.qempty{padding:20px 14px;font-size:13.5px;color:var(--ink-2)}
+.qcopied{font-size:12.5px;color:var(--done);min-height:1.2em}
+.estimate{font-size:12.5px;color:var(--ink-2)}
+.estimate .strong{font-size:13px}
+
+/* ---- ways to run it: how it starts, and every operation as a Claude Code command ---- */
+.cmds{background:var(--surface);border:1px solid var(--rule);border-radius:var(--r-card);box-shadow:var(--shadow);overflow:hidden}
+.cmds-head{padding:20px 22px 4px}
+.cmds-head h2{font-size:18px;font-weight:650}
+.cmds-head p{margin-top:4px;max-width:74ch;font-size:14px}
+.starts{list-style:none;margin:0;padding:14px 22px 20px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.starts li{display:flex;flex-direction:column;gap:3px;padding:12px 14px;border-radius:var(--r-ctl);background:var(--surface-2);border:1px solid var(--rule)}
+.starts b{font-size:13.5px;font-weight:600}
+.starts span{font-size:13px;color:var(--ink-2)}
+.cmd-group-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;padding:12px 22px;background:var(--surface-2);border-top:1px solid var(--rule)}
+.cmd-group-head h3{font-size:14.5px;font-weight:650}
+.cmd-pick{display:flex;align-items:center;gap:10px;min-width:0;flex:1 1 320px;justify-content:flex-end}
+.cmd-pick label{font-weight:600;font-size:13px;color:var(--ink-2);white-space:nowrap}
+.cmd-pick select{max-width:540px;min-height:40px}
+.cmd{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 18px;padding:16px 22px;border-top:1px solid var(--rule)}
+.cmd-main{display:flex;flex-direction:column;gap:6px;min-width:0}
+.cmd-title{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
+.cmd-title b{font-size:15px;font-weight:600}
+.agent-chip{font:500 11.5px/1 var(--mono);padding:4px 8px;border-radius:999px;background:var(--accent-soft);color:var(--accent);border:1px solid var(--accent-line)}
+.agent-chip.session{background:var(--surface-3);color:var(--ink-2);border-color:var(--rule-strong)}
+.cmd-text{display:block;font:500 12.5px/1.55 var(--mono);color:var(--ink);background:var(--surface-2);border:1px solid var(--rule);border-radius:var(--r-ctl);padding:8px 10px;white-space:pre-wrap;overflow-wrap:anywhere}
+.cmd-text.form{font:13px/1.5 var(--sans);color:var(--ink-2)}
+.cmd-also{font-size:12.5px;color:var(--ink-3)}
+.cmd-why{font-size:12.5px;color:var(--wait);font-weight:600}
+.cmd-note{font-size:12.5px;color:var(--done)}
+.cmd-note:empty{display:none}
+.cmd-actions{display:flex;flex-direction:column;align-items:stretch;gap:6px;min-width:200px}
+@media (max-width:760px){
+  .cmds-head{padding:18px 16px 4px}
+  .starts{grid-template-columns:minmax(0,1fr);padding:12px 16px 16px}
+  .cmd-group-head{padding:12px 16px}
+  .cmd-pick{flex-basis:100%;justify-content:stretch}
+  .cmd-pick select{max-width:none}
+  .cmd{grid-template-columns:minmax(0,1fr);padding:14px 16px}
+  .cmd-actions{flex-direction:row;flex-wrap:wrap;min-width:0}
+  .cmd-actions .btn{flex:1 1 auto}
+}
+#qDialog .dlg-actions{position:sticky;bottom:0;z-index:2;margin:0 -24px -24px;padding:12px 24px 16px;background:var(--surface);border-top:1px solid var(--rule)}
+@media (max-width:760px){
+  /* one scroll on a phone: the dialog scrolls, the list does not, and the actions stay at the bottom */
+  #qDialog .qlist{max-height:none;overflow:visible}
+  #qDialog .dlg-actions .btn{flex:1 1 auto}
+}
+[hidden]{display:none!important}
+
+/* ---- responsive ---- */
+@media (max-width:1100px){
+  .layout{grid-template-columns:minmax(0,1fr)}
+  .rail{position:static;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+}
+@media (max-width:760px){
+  .topbar-in{padding:0 16px}
+  .sync{display:none}
+  .layout{padding:20px 16px 56px;gap:20px}
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .rail{grid-template-columns:minmax(0,1fr)}
+  .story{grid-template-columns:minmax(0,1fr);padding:18px 16px}
+  .story-actions{align-items:stretch;min-width:0}
+  .track{grid-template-columns:minmax(0,1fr);gap:12px}
+  .stage-head::after{display:none}
+  .skeleton{grid-template-columns:1fr;padding:18px 16px}
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-in">
+    <div class="brand">
+      <span class="mark" aria-hidden="true">SP</span>
+      <div class="brand-text"><b>StoryPilot</b><span id="brandSub">User stories</span></div>
+    </div>
+    <div class="top-actions">
+      <span class="edition" id="editionChip" hidden></span>
+      <span class="sync" id="syncText" aria-live="polite">Loading the stories…</span>
+      <button type="button" class="btn quiet" id="refresh">Refresh</button>
+    </div>
+  </div>
+</header>
+
+<main class="layout">
+  <section class="main-col" aria-labelledby="pageTitle">
+    <div class="page-head">
+      <h1 id="pageTitle">User stories</h1>
+      <p class="muted" id="pageSub">Every story from Jira or a link, what StoryPilot has made for it, and where its development stands.</p>
+      <p class="byline">Created by <b>Moeez Amir</b></p>
+    </div>
+    <section class="urlbox" id="urlBox" aria-label="Plan from a story URL">
+      <form id="urlForm" novalidate>
+        <div class="url-row"><label for="urlInput">Plan from a story URL</label>
+          <input id="urlInput" type="url" autocomplete="off" spellcheck="false" placeholder="Jira, Confluence, GitHub, Linear, Azure DevOps, Notion or any web page">
+          <button type="submit" class="btn primary" id="urlCheck">Check the link</button></div>
+        <p class="small" id="urlSample" hidden>The demo opens no links. <button type="button" class="btn link" id="urlSampleGo">Try it with the sample link</button></p>
+        <ul class="errors" id="urlErrors" hidden></ul>
+        <div class="url-found" id="urlFound" hidden>
+          <p class="url-read" id="urlRead" role="status"></p>
+          <div class="field"><label for="urlName">Title</label><input id="urlName" autocomplete="off" maxlength="160"></div>
+          <div class="result" id="urlExcerpt" hidden></div>
+          <details id="urlPaste"><summary>Paste the story’s text instead</summary><textarea id="urlText" aria-label="The story’s text" placeholder="Paste the story, with its acceptance criteria"></textarea></details>
+          <details><summary>Instruction Claude Code receives</summary><div class="result mono" id="urlPrompt"></div></details>
+          <div class="result" id="urlResult" role="status" hidden></div>
+          <div class="dlg-actions"><button type="button" class="btn" id="urlClear">Clear</button><button type="button" class="btn primary" id="urlGo">Plan this story</button></div>
+        </div>
+      </form>
+    </section>
+    <div class="modules" id="modules" role="group" aria-label="Filter the stories"></div>
+    <div class="stats" id="counts" aria-live="polite"></div>
+    <div id="notices"></div>
+    <div class="list" id="list" aria-label="User stories">
+      <div class="skeleton" aria-hidden="true"><div class="bar" style="width:44px"></div><div><div class="bar" style="width:55%;margin-bottom:12px"></div><div class="bar" style="width:85%"></div></div><div class="bar" style="height:40px;border-radius:8px"></div></div>
+      <div class="skeleton" aria-hidden="true"><div class="bar" style="width:44px"></div><div><div class="bar" style="width:40%;margin-bottom:12px"></div><div class="bar" style="width:75%"></div></div><div class="bar" style="height:40px;border-radius:8px"></div></div>
+      <div class="skeleton" aria-hidden="true"><div class="bar" style="width:44px"></div><div><div class="bar" style="width:60%;margin-bottom:12px"></div><div class="bar" style="width:80%"></div></div><div class="bar" style="height:40px;border-radius:8px"></div></div>
+    </div>
+
+    <section class="cmds" id="commands" aria-labelledby="cmdTitle">
+      <div class="cmds-head">
+        <h2 id="cmdTitle">Ways to run it</h2>
+        <p class="muted">Every way StoryPilot and its agents start, and every operation on a story as a Claude Code command. Open in Claude Code brings VS Code forward on the repo with the command typed in: press Enter there to run it. Copy it to type it in any Claude Code session in the repo.</p>
+      </div>
+      <ul class="starts" id="cmdStarts" aria-label="How it starts"></ul>
+      <div class="cmd-group-head"><h3>Any story</h3></div>
+      <div id="cmdAny"></div>
+      <div class="cmd-group-head"><h3>One story</h3><div class="cmd-pick"><label for="cmdStory">Story</label><select id="cmdStory"></select></div></div>
+      <div id="cmdOne"></div>
+    </section>
+  </section>
+
+  <aside class="rail" aria-label="Automation">
+    <section class="card" aria-labelledby="autoTitle">
+      <h2 id="autoTitle">Auto-trigger</h2>
+      <div class="watch-state" id="watchState"><span class="dot" aria-hidden="true"></span><span id="watchText">Checking…</span></div>
+      <p class="watch-note" id="watchNote"></p>
+      <dl class="facts" id="watchFacts"></dl>
+      <div class="card-actions">
+        <button type="button" class="btn" id="syncBtn" hidden>Sync with Jira now</button>
+        <button type="button" class="btn" id="timeBtn" hidden>Change check time</button>
+        <button type="button" class="btn" id="jiraBtn">Connect Jira</button>
+      </div>
+    </section>
+    <section class="card" aria-labelledby="flowTitle">
+      <h2 id="flowTitle">How it runs</h2>
+      <ol class="flow">
+        <li><span class="n">1</span><div><b>A story moves to <span data-in-progress>In Progress</span></b><p>The first time only: a story never triggers twice, and its sub-tickets count as the same story. A story from any other tool starts from its link instead.</p></div></li>
+        <li><span class="n">2</span><div><b>You get asked first</b><p>A notification opens this page on the story. Nothing runs until you press Plan it: Claude Code then asks you for the inputs, with the story’s link already filled in.</p></div></li>
+        <li><span class="n">3</span><div><b>Artifacts</b><p>The storypilot-planner agent makes the task plan map, with one build prompt for the whole story and its expected completion date, and the models doc, the story’s spec for every layer of your project.</p></div></li>
+        <li><span class="n">4</span><div><b>Open questions</b><p>Gathered from the artifacts as they are made, each with who to ask. Copy all is ready to send.</p></div></li>
+        <li data-dev><span class="n">5</span><div><b>Start development</b><p>A new VS Code window for the story, on this project folder. Claude Code asks whether to switch to the story’s branch, stashing or committing your uncommitted work first, then builds the story from its build prompt.</p></div></li>
+        <li><span class="n">6</span><div><b>Walkthrough videos</b><p>Optional, 60 seconds each: the story’s flow from its map, and the real screens once they are built. Each is planned first and rendered only when you approve the plan.</p></div></li>
+      </ol>
+      <p class="byhand">By hand: press Generate artifacts on any story, or type <code>storypilot: plan &lt;key or link&gt;</code> in Claude Code.</p>
+    </section>
+    <section class="card" aria-labelledby="agentsTitle">
+      <h2 id="agentsTitle">Agents</h2>
+      <ul class="agents">
+        <li><span class="tag">Plans</span><b>storypilot-planner</b><p>Turns a story into the task plan map and the models doc, checks both against the story’s text, and gathers the open questions.</p></li>
+        <li><span class="tag">Video</span><b>workflow-walkthrough</b><p>Turns the map into a 60-second video of the flow: who acts, each task and the button that moves it on.</p></li>
+        <li data-dev><span class="tag">Video</span><b>dev-walkthrough</b><p>Runs what is committed on the story’s branch and films the real screens.</p></li>
+        <li data-dev><span class="tag">Builds</span><b id="buildAgent">Claude Code</b><p>Builds the story from its prompt in the map, when you start development.</p></li>
+      </ul>
+    </section>
+  </aside>
+</main>
+
+<dialog id="planDialog" aria-labelledby="planTitle">
+  <form method="dialog" id="planForm" novalidate>
+    <h2 id="planTitle">Generate artifacts</h2>
+    <p class="muted" id="planIntro"></p>
+    <div class="field"><label for="planSource">Story link</label><input id="planSource" name="source" type="url" autocomplete="off" spellcheck="false" required><span class="help" id="planSourceHelp"></span></div>
+    <div class="field"><label for="planReqFile">Requirements document <span class="opt">optional</span></label>
+      <input type="file" id="planReqFile" accept=".html,.htm,.pdf,.md,.txt">
+      <input id="planRequirements" name="requirements" autocomplete="off" spellcheck="false" placeholder="or paste a full path" aria-label="Requirements document, full path">
+      <span class="help">With it, every title and field is checked against the requirements. Without it, the plan comes from the story alone.</span></div>
+    <div class="field"><label for="planMockFile">UI mockup <span class="opt">optional</span></label>
+      <input type="file" id="planMockFile" accept=".html,.htm,.pdf,.png,.jpg,.jpeg,.webp">
+      <input id="planMockup" name="mockup" autocomplete="off" spellcheck="false" placeholder="or paste a full path" aria-label="UI mockup, full path">
+      <span class="help">HTML, PDF or an image of the screens.</span></div>
+    <div class="field"><label for="planSlug">Folder name</label><input id="planSlug" name="slug" autocomplete="off" spellcheck="false" required><span class="help">Where the files go: .storypilot/&lt;folder&gt; in the repo</span></div>
+    <label class="check regen" id="planRegenRow" hidden><input type="checkbox" id="planRegen"> <span>Replace the map and the models doc. They are rebuilt and republished at the same links.</span></label>
+    <ul class="errors" id="planErrors" hidden></ul>
+    <details><summary>Instruction Claude Code receives</summary><div class="result" id="planPreview"></div></details>
+    <div class="result" id="planResult" hidden></div>
+    <div class="dlg-actions">
+      <button type="button" class="btn" data-close>Cancel</button>
+      <button type="button" class="btn primary" id="planGo">Open Claude Code</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="jiraDialog" aria-labelledby="jiraTitle">
+  <form method="dialog" id="jiraForm" novalidate>
+    <h2 id="jiraTitle">Connect Jira</h2>
+    <p class="muted" id="jiraIntro"></p>
+    <div id="jiraFields">
+    <div class="field"><label for="jiraEmail">Jira email</label><input id="jiraEmail" type="email" autocomplete="username" spellcheck="false" required><span class="help">The email you sign in to <span data-jira-site>Jira</span> with. The token must belong to it.</span></div>
+    <div class="field"><label for="jiraToken">API token</label><input id="jiraToken" type="password" autocomplete="off" spellcheck="false" required><span class="help">Create one at <a href="https://id.atlassian.com/manage-profile/security/api-tokens" target="_blank" rel="noopener">id.atlassian.com, Security, API tokens</a>, then paste it here. It is checked against Jira, stored encrypted with your Windows login, and sent only to <span data-jira-site>your Jira site</span>.</span></div>
+    </div>
+    <ul class="errors" id="jiraErrors" hidden></ul>
+    <div class="result" id="jiraResult" hidden></div>
+    <div class="dlg-actions">
+      <button type="button" class="btn" data-close>Close</button>
+      <button type="button" class="btn" id="jiraDisconnect" hidden>Disconnect</button>
+      <button type="button" class="btn primary" id="jiraGo">Check and connect</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="timeDialog" aria-labelledby="timeTitle">
+  <form method="dialog" id="timeForm" novalidate>
+    <h2 id="timeTitle">Jira check time</h2>
+    <p class="muted">StoryPilot checks Jira once a day at this time, through Claude’s connected Jira account.</p>
+    <div class="field"><label for="checkTime">Check Jira every day at</label><input id="checkTime" type="time" step="60" required><span class="help" id="timeHelp"></span></div>
+    <ul class="errors" id="timeErrors" hidden></ul>
+    <div class="result" id="timeResult" role="status" hidden></div>
+    <div class="dlg-actions">
+      <button type="button" class="btn" data-close>Close</button>
+      <button type="button" class="btn primary" id="timeGo">Save</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="devDialog" aria-labelledby="devTitle">
+  <form method="dialog" id="devForm" novalidate>
+    <h2 id="devTitle">Start development</h2>
+    <p class="muted" id="devIntro"></p>
+    <div class="field"><label for="devModule">Build prompt</label><select id="devModule" name="promptId" required></select><span class="help">Its build prompt stays in the <a id="devMapLink" href="#" target="_blank" rel="noopener">task map</a>.</span></div>
+    <div class="field"><label for="devBranch">Branch</label><input id="devBranch" name="branch" autocomplete="off" spellcheck="false" required><span class="help">Created from origin/<span data-base>main</span> when it does not exist yet.</span></div>
+    <div class="field"><label for="devFolder">Project folder</label><input id="devFolder" readonly><span class="help">Development happens here, on the story's branch: no separate folder.</span></div>
+    <p class="note" id="devGit" aria-live="polite"></p>
+    <p class="note">A new VS Code window opens for this story, on this project folder, with Claude Code ready. It asks whether to switch to the story’s branch (stashing or committing your uncommitted work first) and whether to start development. Both windows show the same folder, so they both follow the switch. The build prompt stays in the map. If dev testing finds an issue, fix it with your own prompts.</p>
+    <label class="check"><input type="checkbox" id="devConfirm"> <span>Open a new VS Code window for this story with Claude Code ready. Nothing is stashed, committed or switched until you answer its questions.</span></label>
+    <ul class="errors" id="devErrors" hidden></ul>
+    <details><summary>Steps</summary><div class="result" id="devPreview"></div></details>
+    <div class="result" id="devResult" hidden></div>
+    <div class="dlg-actions">
+      <button type="button" class="btn" data-close>Cancel</button>
+      <button type="button" class="btn primary" id="devGo" disabled>Open new window</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="vidDialog" aria-labelledby="vidTitle">
+  <form method="dialog" id="vidForm" novalidate>
+    <h2 id="vidTitle">Workflow walkthrough</h2>
+    <p class="muted" id="vidIntro"></p>
+    <div class="field"><label for="vidScope">Scope</label><select id="vidScope" name="scope" required></select><span class="help" id="vidScopeHelp"></span></div>
+    <div class="note" id="vidPush" hidden></div>
+    <p class="note" id="vidNote"></p>
+    <label class="check" id="vidRestartRow" hidden><input type="checkbox" id="vidRestart"> <span id="vidRestartText">Start again</span></label>
+    <label class="check"><input type="checkbox" id="vidConfirm"> <span id="vidConfirmText"></span></label>
+    <ul class="errors" id="vidErrors" hidden></ul>
+    <details><summary>Steps</summary><div class="result" id="vidPreview"></div></details>
+    <div class="result" id="vidResult" hidden></div>
+    <div class="dlg-actions">
+      <button type="button" class="btn" data-close>Cancel</button>
+      <button type="button" class="btn primary" id="vidGo" disabled>Open Claude Code</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="qDialog" class="wide" aria-labelledby="qTitle">
+  <form method="dialog" novalidate>
+    <h2 id="qTitle">Open questions</h2>
+    <p class="muted" id="qIntro"></p>
+    <div class="qfilter" id="qFilter" role="group" aria-label="Filter by who to ask"></div>
+    <div class="qlist" id="qList" aria-label="Questions"></div>
+    <p class="qcopied" id="qCopied" role="status"></p>
+    <div class="dlg-actions">
+      <a class="btn quiet" id="qMap" href="#" target="_blank" rel="noopener">Open the task plan map</a>
+      <button type="button" class="btn" data-close autofocus>Close</button>
+      <button type="button" class="btn" id="qNext" hidden>Workflow video next</button>
+      <button type="button" class="btn primary" id="qCopy" disabled>Copy all</button>
+    </div>
+  </form>
+</dialog>
+
+<script nonce="__SP_NONCE__">
+(function () {
+  'use strict';
+  var TOKEN = document.querySelector('meta[name="sp-token"]').content;
+  var view = null, current = null;
+  // ?story=SHOP-1,SHOP-2 is how the watcher opens this page on stories that just moved to In Progress.
+  var focusKeys = (new URLSearchParams(location.search).get('story') || '').split(',')
+    .filter(function (k) { return /^[A-Z][A-Z0-9_]{0,19}-\d{1,7}$/.test(k); });
+  // ?offer= comes from the "artifacts ready" notification: "questions" opens the story's open questions (then offers the
+  // workflow video), "workflow" opens the workflow walkthrough form.
+  var offerKind = (function (o) { return o === 'workflow' || o === 'questions' ? o : null; })(new URLSearchParams(location.search).get('offer'));
+  var flashIds = {};
+  var $ = function (id) { return document.getElementById(id); };
+  // The module filter is a per-viewer convenience: remembered in this browser when storage works, never required.
+  var moduleFilter = 'All';
+  try { moduleFilter = localStorage.getItem('storypilot.area') || 'All'; } catch (e) { /* storage blocked */ }
+  function setModule(m, remember) {
+    moduleFilter = m;
+    if (remember) { try { localStorage.setItem('storypilot.area', m); } catch (e) { /* storage blocked */ } }
+    render();
+  }
+
+  function el(tag, attrs, children) {
+    var n = document.createElement(tag);
+    if (attrs) Object.keys(attrs).forEach(function (k) {
+      if (attrs[k] == null) return;
+      if (k === 'text') n.textContent = attrs[k];
+      else if (k === 'class') n.className = attrs[k];
+      else if (k.indexOf('on') === 0) n.addEventListener(k.slice(2), attrs[k]);
+      else n.setAttribute(k, attrs[k]);
+    });
+    (children || []).forEach(function (c) { if (c) n.appendChild(typeof c === 'string' ? document.createTextNode(c) : c); });
+    return n;
+  }
+  function fmtDate(iso) {
+    if (!iso) return '';
+    var d = new Date(iso); if (isNaN(d)) return iso;
+    return d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+  }
+  function ago(iso) {
+    if (!iso) return 'never';
+    var mins = Math.round((Date.now() - new Date(iso)) / 60000);
+    if (mins < 1) return 'just now'; if (mins < 60) return mins + ' min ago';
+    var h = Math.round(mins / 60); if (h < 24) return h + ' h ago';
+    return fmtDate(iso);
+  }
+  /** Text from Jira or PROGRESS.md may carry long dashes; the page shows commas instead. */
+  function clean(text) { return String(text == null ? '' : text).replace(/\s*[—–]\s*/g, ', '); }
+  /** A number of minutes in words: a minute, 5 minutes, an hour, 24 hours. */
+  function span(n) { return n === 1 ? 'a minute' : n === 60 ? 'an hour' : n % 60 === 0 ? n / 60 + ' hours' : n + ' minutes'; }
+  function every(n) { return n === 1 ? 'every minute' : n === 60 ? 'every hour' : 'every ' + span(n); }
+  /** "13:00" → "1:00 PM". */
+  function clock(hhmm) { var p = String(hhmm).split(':'), h = Number(p[0]); return (h % 12 || 12) + ':' + p[1] + (h < 12 ? ' AM' : ' PM'); }
+  /** A moment as "Today, 1:00 PM", "Tomorrow, 1:00 PM" or "15 Nov 2026, 1:00 PM". */
+  function when(iso) {
+    var d = new Date(iso); if (isNaN(d)) return '';
+    var t = new Date(), tomorrow = new Date(t.getFullYear(), t.getMonth(), t.getDate() + 1);
+    var day = d.toDateString() === t.toDateString() ? 'Today' : d.toDateString() === tomorrow.toDateString() ? 'Tomorrow' : fmtDate(iso);
+    return day + ', ' + clock(d.getHours() + ':' + String(d.getMinutes()).padStart(2, '0'));
+  }
+  /** How often the dashboard checks Jira, in words: "every day at 1:00 PM" or "every 24 hours". */
+  function jiraCadence(w) { return w && w.dailyAt ? 'every day at ' + clock(w.dailyAt) : every((w && w.everyMinutes) || 1440); }
+  function jiraKind(cat) { return cat === 'Done' ? 'done' : cat === 'In Progress' ? 'active' : 'idle'; }
+  /** Only web links and this dashboard's own files: a link from Jira or the state file never becomes a script. */
+  function safeHref(href) { return /^(https?:\/\/|\/(files|media)\/)/i.test(String(href || '')) ? String(href) : null; }
+  function link(href, text, cls) {
+    return safeHref(href) ? el('a', { href: safeHref(href), target: '_blank', rel: 'noopener noreferrer', text: text, class: cls }) : el('span', { text: text, class: cls });
+  }
+  /** What to say after a request: in the demo nothing was opened, so it shows the steps instead. */
+  function opened(r, text) {
+    if (!r.body.demo) return text;
+    return 'Demo mode: nothing was opened.' + (r.body.steps ? ' Outside the demo, StoryPilot would:\n' + r.body.steps.map(function (x, i) { return (i + 1) + '. ' + x; }).join('\n') : '');
+  }
+
+  /**
+   * Development progress from Jira, for stories already underway: the main ticket when it has moved, else a Module
+   * ticket. "In Progress" reads as in progress; a later status (Dev Complete, Deployed on QA) is shown as itself and
+   * counts as development done; status category Done is done.
+   */
+  function devProgress(s) {
+    var moving = s.tickets.filter(function (t) { return t.statusCategory === 'In Progress'; });
+    var t = moving.filter(function (x) { return x.key === s.mainKey; })[0] || moving[0];
+    if (t) {
+      var plain = /^in progress$/i.test(t.status || '');
+      return { key: t.key, text: plain ? 'In progress' : (t.status || 'In progress'),
+        kind: plain ? 'active' : /complete|deployed|qa|uat|ready|review/i.test(t.status || '') ? 'done' : 'active' };
+    }
+    if (s.tickets.length && s.tickets.every(function (x) { return x.statusCategory === 'Done'; })) {
+      return { key: s.mainKey, text: 'Done', kind: 'done' };
+    }
+    return null;
+  }
+
+  /**
+   * In development now: Jira is the judge when it shows progress, so a story at Dev Complete, Deployed on QA or later
+   * is past development even with a branch here. Without Jira progress, a Start development
+   * entry or a branch counts.
+   */
+  function inDevelopment(s) {
+    var dev = devProgress(s);
+    if (dev) return dev.kind === 'active';
+    return !!s.development || s.branches.length > 0;
+  }
+
+  /** The story's local branch when there is one, else its pushed branch. */
+  function branchOf(s) {
+    return (s.development && s.development.branch) || s.branches.filter(function (b) { return b.indexOf('origin/') !== 0; })[0] || s.branches[0];
+  }
+  /** A dev walkthrough films what is committed on the story's branch: it needs the map and a branch, while development is under way. */
+  function canFilmOf(s) {
+    var dev = devProgress(s);
+    return view.edition !== 'product' && !!s.planned && !!branchOf(s) && (!!s.development || !!(dev && dev.kind === 'active'));
+  }
+
+  /** The story's request: the dashboard's form sent to Claude Code, or an automatic run ({kind: "auto", status, note, usage}). */
+  function requestOf(s) { var t = s.tickets.filter(function (x) { return x.requested; })[0]; return t ? t.requested : null; }
+  function isAutoRunning(s) { var r = requestOf(s); return !!(r && r.kind === 'auto' && r.status === 'running'); }
+  /** A first move waiting for your OK: nothing runs until Plan it is pressed. */
+  function isAwaiting(s) { var r = requestOf(s); return !!(r && r.kind === 'approval'); }
+  function fmtTokens(n) { return n >= 1e6 ? (n / 1e6).toFixed(1) + 'M' : Math.round(n / 1000) + 'k'; }
+  /** What an automatic run used: Claude Code's own cost figure at API list prices, the tokens and the minutes. */
+  function usageText(u) {
+    if (!u) return '';
+    var bits = [];
+    if (u.tokens) bits.push(fmtTokens(u.tokens) + ' tokens');
+    if (u.minutes) bits.push(u.minutes + ' min');
+    return (u.costUSD != null ? 'about $' + u.costUSD.toFixed(2) + ' at API prices' : 'usage') + (bits.length ? ' (' + bits.join(', ') + ')' : '');
+  }
+
+  /** The map's expected completion: the likely date, with the best and worst (working days from the start, from estimate-dates.cjs). */
+  function estimateLine(e) {
+    if (!e || !e.likely || !e.likely.by) return null;
+    return el('span', { class: 'estimate' }, [
+      el('span', { class: 'strong', text: 'Complete by ' + fmtDate(e.likely.by) }),
+      el('span', { class: 'small', text: ' likely, ' + e.likely.days + ' working days' + (e.start ? ' from ' + fmtDate(e.start) : '') +
+        (e.best && e.worst ? '; best ' + fmtDate(e.best.by) + ', worst ' + fmtDate(e.worst.by) : '') })]);
+  }
+
+  function planState(s) {
+    if (s.planned) return 'planned';
+    if (isAwaiting(s)) return 'approve'; // moved to In Progress: waits for Plan it
+    if (isAutoRunning(s)) return 'requested'; // StoryPilot is running on its own
+    if (s.tickets.some(function (t) { return t.pending; })) return 'pending';
+    if (s.tickets.some(function (t) { return t.requested; })) return 'requested';
+    if (s.tickets.some(function (t) { return t.seen; })) return 'before';
+    return 'none';
+  }
+
+  // ---- render ----
+  function render() {
+    var all = view.stories, w = view.watcher || {}, j = view.jira || {};
+    var group = view.groupLabel || 'Project';
+    var product = view.edition === 'product';
+    $('editionChip').hidden = false;
+    $('editionChip').textContent = view.demo ? 'Demo' : product ? 'Product edition' : 'Dev edition';
+    $('editionChip').title = product ? 'Artifacts and workflow walkthrough videos' : 'Every feature, development included';
+    document.querySelectorAll('[data-dev]').forEach(function (n) { n.hidden = product; });
+    $('brandSub').textContent = view.projectName + (view.demo ? ', demo with invented stories' : '');
+    $('pageTitle').textContent = view.projectName + ' user stories';
+    $('urlSample').hidden = !view.sampleUrl || !!urlChecked;
+    $('buildAgent').textContent = view.buildSkill || 'Claude Code';
+    document.querySelectorAll('[data-in-progress]').forEach(function (n) { n.textContent = view.inProgress; });
+    document.querySelectorAll('[data-base]').forEach(function (n) { n.textContent = view.baseBranch; });
+    document.querySelectorAll('[data-jira-site]').forEach(function (n) { n.textContent = j.site || 'your Jira site'; });
+    $('syncText').textContent = (view.demo ? 'Sample data, synced ' : view.source === 'claude' ? 'From Jira through Claude, ' : view.live ? 'Live from Jira, ' : 'Last sync ') + ago(view.syncedAt);
+
+    // area filter, when there is more than one
+    var modules = [];
+    all.forEach(function (s) { if (modules.indexOf(s.area) < 0) modules.push(s.area); });
+    if (moduleFilter !== 'All' && modules.indexOf(moduleFilter) < 0) moduleFilter = 'All';
+    var chips = $('modules'); chips.textContent = ''; chips.hidden = modules.length < 2;
+    ['All'].concat(modules).forEach(function (m) {
+      var n = m === 'All' ? all.length : all.filter(function (s) { return s.area === m; }).length;
+      chips.appendChild(el('button', { type: 'button', class: 'chip', 'aria-pressed': String(moduleFilter === m),
+        onclick: function () { setModule(m, true); } }, [m === 'All' ? 'All stories' : m, el('span', { class: 'count', text: String(n) })]));
+    });
+    var stories = moduleFilter === 'All' ? all : all.filter(function (s) { return s.area === moduleFilter; });
+
+    // auto-trigger card
+    var viaClaude = j.via === 'claude';
+    var on = j.connected && w.active && !w.lastError, failing = j.connected && w.lastError;
+    var connecting = on && !w.lastOk;
+    $('watchState').className = 'watch-state ' + (on ? 'on' : failing ? 'bad' : 'off');
+    $('watchText').textContent = connecting ? 'Connecting to Jira…' : on ? (w.dailyAt ? 'Checks Jira daily at ' + clock(w.dailyAt) : 'Watching Jira ' + every(w.everyMinutes))
+      : failing ? 'Jira check is failing' : 'Jira not connected';
+    $('watchNote').textContent = on
+      ? (viaClaude ? 'Through Claude’s connected Jira account. ' : '') + (w.dailyAt
+        ? 'A story that moves to ' + view.inProgress + ' for the first time is picked up at the next daily check' +
+          (view.askFirst ? ' and waits for your OK: nothing runs until you press Plan it.' : view.autoStart ? ', and StoryPilot starts on it.' : '.') + ' Sync with Jira now checks at once.'
+        : 'A story that moves to ' + view.inProgress + ' for the first time opens here within about ' + span(w.everyMinutes) + (w.everyMinutes >= 60 ? ', or at once on Sync with Jira now.' : '.'))
+      : failing ? 'Last error: ' + w.lastError + '. It retries in about ' + span(w.retryMinutes || w.everyMinutes) + ', or press Sync with Jira now.'
+        : 'Connect Jira so this page opens itself. Until then, a Claude Code session in the repo checks ' + every(view.checkEveryMinutes) + '.';
+    var facts = $('watchFacts'); facts.textContent = '';
+    var trig = view.autoTriggerAreas || ['*'];
+    [['Trigger', 'First move to ' + view.inProgress],
+     [group, trig.indexOf('*') >= 0 ? (modules.filter(function (m) { return !all.some(function (s) { return s.area === m && s.fromUrl; }); }).join(', ') || 'Every story') : trig.join(', ')],
+     ['Connection', viaClaude ? 'Claude’s Jira account' : j.via === 'dashboard' ? 'API token' : j.via === 'env' ? 'API token from the environment' : j.via === 'config' ? 'API token from the config' : 'None'],
+     ['Last check', w.lastOk ? ago(w.lastOk) : view.lastCheck ? view.lastCheck + ' (session)' : 'Not yet'],
+     ['Next check', w.nextAt ? when(w.nextAt) : w.dailyAt ? 'Daily at ' + clock(w.dailyAt) : on ? 'Within ' + span(w.everyMinutes) : 'Not scheduled'],
+     ['Story list', w.dailyAt ? 'Refreshed at each daily check' : viaClaude ? 'Refreshed ' + every(j.listEveryMinutes || 60) : 'Refreshed on every check']]
+      .forEach(function (f) { facts.appendChild(el('dt', { text: f[0] })); facts.appendChild(el('dd', { text: f[1] })); });
+    $('syncBtn').hidden = !j.connected;
+    $('timeBtn').hidden = !(viaClaude && w.dailyAt);
+    $('jiraBtn').textContent = viaClaude ? 'Use an API token instead' : j.connected ? 'Manage Jira connection' : 'Connect Jira';
+    $('jiraBtn').className = viaClaude ? 'btn link' : j.connected ? 'btn' : 'btn primary';
+
+    // notices
+    var notices = $('notices'); notices.textContent = '';
+    (view.configProblems || []).forEach(function (p) { notices.appendChild(el('div', { class: 'notice', role: 'status' }, [el('p', { text: 'config.json: ' + p })])); });
+    if (j.connected && !view.live) notices.appendChild(el('div', { class: 'notice bad', role: 'status' }, [el('p', {
+      text: 'Jira is connected but did not answer' + (view.liveError ? ' (' + view.liveError + ')' : '') + '. The list below is the last one fetched.' })]));
+
+    // stats
+    var inJira = 0, planned = 0, dev = 0, waiting = 0;
+    stories.forEach(function (s) {
+      if (s.tickets.some(function (t) { return t.statusCategory === 'In Progress'; })) inJira++;
+      if (s.planned) planned++;
+      if (inDevelopment(s)) dev++;
+      if (planState(s) === 'pending' || planState(s) === 'approve') waiting++;
+    });
+    var counts = $('counts'); counts.textContent = '';
+    [[inJira, 'In progress in Jira'], [planned, 'With artifacts'], [dev, 'In development'], [waiting, 'Waiting for you', waiting > 0]]
+      .forEach(function (c) {
+        counts.appendChild(el('div', { class: 'stat' + (c[2] ? ' attn' : '') }, [
+          el('b', null, [String(c[0]), el('small', { text: 'of ' + stories.length })]), el('span', { text: c[1] })]));
+      });
+
+    // list, grouped by area when every area shows
+    var list = $('list'); list.textContent = '';
+    if (!stories.length) {
+      list.appendChild(el('div', { class: 'empty' }, [el('b', { text: 'No user stories yet' }),
+        el('p', { class: 'muted', text: 'Connect Jira to list your project’s stories, or paste the link of any story above.' })]));
+      renderCommands();
+      return;
+    }
+    var lastArea = null;
+    stories.forEach(function (s) {
+      if (s.area !== lastArea) {
+        lastArea = s.area;
+        var count = stories.filter(function (x) { return x.area === s.area; }).length;
+        list.appendChild(el('div', { class: 'group-head' }, [el('h2', { text: s.area }),
+          el('span', { text: count + (count === 1 ? ' story' : ' stories') + (s.fromUrl ? '' : s.autoTrigger ? ', auto-trigger on' : ', auto-trigger off') })]));
+      }
+      list.appendChild(storyRow(s));
+    });
+    renderCommands();
+  }
+
+  // ---- ways to run it ----
+  var cmdStoryId = null;
+  try { cmdStoryId = localStorage.getItem('storypilot.cmdStory'); } catch (e) { /* storage blocked */ }
+  /** Fills a command for a story the way the server does: {key} {label} {title} {videoSlug}. */
+  function fillCommand(t, s) {
+    var v = { key: s.mainKey, label: s.label, title: s.title, videoSlug: s.videoSlug };
+    return t.replace(/\{(key|label|title|videoSlug)\}/g, function (m, k) { return v[k]; });
+  }
+  /** "SHOP-142, Request a refund", or with a title pattern "Checkout Story 04, Request a refund (SHOP-142)". */
+  function named(s) { return s.label + ', ' + clean(s.title) + (s.label === s.mainKey ? '' : ' (' + s.mainKey + ')'); }
+  function claudeLink(prompt) { return 'vscode://anthropic.claude-code/open?prompt=' + encodeURIComponent(prompt); }
+  function renderCommands() {
+    var product = view.edition === 'product', w = view.watcher || {};
+    var jiraEvery = w.active ? jiraCadence(w) : 'once every ' + span(view.checkEveryMinutes || 1440);
+    var starts = $('cmdStarts'); starts.textContent = '';
+    [['Automatically', 'The dashboard checks Jira ' + jiraEvery + '. A story’s first move to ' + view.inProgress + ' opens this page on it with a notification' +
+      (view.askFirst ? ', and waits for your OK. Plan it opens a new Claude Code session in VS Code with the request already sent: it asks you for the inputs there, plans the story and then asks what to do next. Dismiss skips the story.'
+        : view.autoStart ? ', and StoryPilot starts on its own: it reads the story and plans it in the background.' : ', and StoryPilot starts once you confirm the story’s link.')],
+     ['From a notification', 'Artifacts ready opens the story’s open questions, then offers the workflow walkthrough video. A video’s plan ready, done or failed opens its story.'],
+     ['When Claude Code starts in the repo', 'With the session hook installed, every session loads the StoryPilot steps and answers the commands below.'],
+     ['On this page, or typed', 'The buttons on each story, or the commands below: open one in Claude Code, or copy it and type it in any session in the repo.']]
+      .forEach(function (x) { starts.appendChild(el('li', null, [el('b', { text: x[0] }), el('span', { text: x[1] })])); });
+
+    // The story picker: every story, by area; it remembers the last one picked.
+    var sel = $('cmdStory'), stories = view.stories;
+    if (!stories.some(function (s) { return s.id === cmdStoryId; })) cmdStoryId = (stories.filter(function (s) { return s.planned; })[0] || stories[0] || {}).id || null;
+    sel.textContent = '';
+    var groups = {};
+    stories.forEach(function (s) {
+      if (!groups[s.area]) { groups[s.area] = el('optgroup', { label: s.area }); sel.appendChild(groups[s.area]); }
+      groups[s.area].appendChild(el('option', { value: s.id, text: named(s) + (s.planned ? '' : ', no artifacts yet') }));
+    });
+    sel.value = cmdStoryId || '';
+    var story = stories.filter(function (s) { return s.id === cmdStoryId; })[0] || null;
+
+    var any = $('cmdAny'), one = $('cmdOne');
+    any.textContent = ''; one.textContent = '';
+    (view.commands || []).forEach(function (c) {
+      (c.group === 'any' ? any : one).appendChild(commandRow(c, c.group === 'story' ? story : null));
+    });
+  }
+  $('cmdStory').addEventListener('change', function () {
+    cmdStoryId = this.value;
+    try { localStorage.setItem('storypilot.cmdStory', cmdStoryId); } catch (e) { /* storage blocked */ }
+    renderCommands();
+    $('cmdStory').focus();
+  });
+  function commandRow(c, s) {
+    var reason = null;
+    if (c.group === 'story') {
+      if (!s) reason = 'Pick a story.';
+      else if (c.needs === 'planned' && !s.planned) reason = 'Needs the story’s artifacts first.';
+      else if (c.needs === 'modules' && !(s.planned && s.planned.modules && s.planned.modules.length)) reason = 'Needs the story’s artifacts, with build prompts, first.';
+      else if (c.needs === 'film' && !canFilmOf(s)) reason = 'Needs the story’s artifacts, its branch and development in progress.';
+      else if (c.needs === 'development' && !s.development) reason = 'Needs the story in development (its branch from Start development).';
+    }
+    var prompt = c.template ? (c.group === 'story' && s ? fillCommand(c.template, s) : c.template) : null;
+    var note = el('p', { class: 'cmd-note', role: 'status' });
+    var actions = [];
+    if (c.form === 'url') {
+      actions.push(el('button', { type: 'button', class: 'btn mini', text: 'Paste a link', onclick: focusUrl }));
+    } else if (c.form) {
+      actions.push(el('button', { type: 'button', class: 'btn mini', disabled: reason ? '' : null, text: 'Set up, then open Claude Code',
+        onclick: function () { if (c.form === 'develop') openDev(s); else openVid(s, 'dev'); } }));
+    } else if (reason) {
+      actions.push(el('button', { type: 'button', class: 'btn mini', disabled: '', text: 'Open in Claude Code' }));
+    } else {
+      actions.push(el('a', { class: 'btn mini', href: claudeLink(prompt), text: 'Open in Claude Code',
+        'aria-label': 'Open in Claude Code: ' + c.title + (s ? ' for ' + s.mainKey : ''),
+        onclick: function (e) { e.preventDefault(); runCommand(c, s, note); } }));
+      actions.push(el('button', { type: 'button', class: 'btn mini quiet', text: 'Copy command',
+        onclick: function () { copyText(prompt).then(function () { note.textContent = 'Copied. Paste it into Claude Code in the repo and press Enter.'; }, function (e) { note.textContent = e.message; }); } }));
+    }
+    return el('article', { class: 'cmd', 'aria-label': c.title }, [
+      el('div', { class: 'cmd-main' }, [
+        el('div', { class: 'cmd-title' }, [el('b', { text: c.title }),
+          el('span', { class: 'agent-chip' + (c.agent ? '' : ' session'), text: c.agent || 'Claude Code' })]),
+        el('p', { class: 'small', text: c.what }),
+        prompt ? el('code', { class: 'cmd-text', text: prompt })
+          : c.form === 'url' ? el('code', { class: 'cmd-text', text: 'storypilot: plan <story URL>' })
+          : el('p', { class: 'cmd-text form', text: c.form === 'develop'
+            ? 'Runs through the Start development form: it opens a new VS Code window for the story, whose Claude Code asks to switch to the story’s branch, stashing or committing your work first.'
+            : 'Runs through the dev walkthrough form: it opens the story’s window, where Claude Code films what is committed on the story’s branch.' }),
+        el('p', { class: 'cmd-also', text: 'Also: ' + c.also }),
+        reason ? el('p', { class: 'cmd-why', text: reason }) : null,
+        note]),
+      el('div', { class: 'cmd-actions' }, actions)]);
+  }
+  /** Asks the dashboard to bring VS Code forward on the repo with the command typed in; the link itself is the fallback. */
+  function runCommand(c, s, note) {
+    note.textContent = 'Opening VS Code…';
+    post('/api/claude', { id: c.id, key: s ? s.mainKey : null }).then(function (r) {
+      if (r.body.ok && r.body.demo) { note.textContent = 'Demo mode: nothing was opened. Copy command works here too.'; return; }
+      if (r.body.ok) { note.textContent = 'VS Code is coming forward on the repo with this command typed in Claude Code. Press Enter there to run it.'; return; }
+      if (r.status === 502 && r.body.uri) { note.textContent = (r.body.errors || []).join(' ') + ' Opening the link instead.'; location.href = r.body.uri; return; }
+      note.textContent = (r.body.errors || ['Claude Code could not be opened.']).join(' ');
+    }).catch(function (e) { note.textContent = e.message; });
+  }
+
+  function stage(kind, label, children) {
+    return el('li', { class: 'stage ' + kind }, [
+      el('div', { class: 'stage-head' }, [el('span', { class: 'node', 'aria-hidden': 'true' }), el('span', { class: 'stage-label', text: label })]),
+      el('div', { class: 'stage-value' }, children)]);
+  }
+
+  // ---- walkthrough videos ----
+  var VIDEO_NAMES = { workflow: 'Workflow video', dev: 'Dev walkthrough' };
+  var VIDEO_STATUS = { requested: 'Sent to Claude Code', planning: 'Planning', 'plan-ready': 'Plan ready: approve it in Claude Code', building: 'Rendering' };
+  function isBusy(v) { return !!(v && VIDEO_STATUS[v.status]); }
+  /** One line under a stage: the video's state, Watch when one exists, and Generate or Regenerate when allowed. */
+  function videoLine(s, kind, canMake) {
+    var v = (s.videos || {})[kind];
+    if (!v) return null;
+    var name = VIDEO_NAMES[kind], kids = [];
+    var open = function () { openVid(s, kind); };
+    if (isBusy(v)) {
+      kids.push(el('span', { class: 'pill info', text: name + ': ' + VIDEO_STATUS[v.status] }));
+      if (v.at) kids.push(el('span', { class: 'small', text: ago(v.at) }));
+      if (canMake) kids.push(el('button', { type: 'button', class: 'btn link', text: 'Start again', onclick: open }));
+    } else if (v.latest) {
+      kids.push(el('span', { class: 'vid-name', text: name }));
+      kids.push(el('a', { href: v.latest.url, target: '_blank', rel: 'noopener', text: 'Watch', 'aria-label': 'Watch the ' + name.toLowerCase() + ' of ' + s.label }));
+      kids.push(el('span', { class: 'small', text: fmtDate(v.latest.at) + (v.scope ? ', ' + v.scope : '') }));
+      if (canMake) kids.push(el('button', { type: 'button', class: 'btn link', text: 'Regenerate', onclick: open }));
+    } else if (canMake) {
+      if (v.status === 'failed' || v.status === 'cancelled') kids.push(el('span', { class: 'small', text: name + (v.status === 'failed' ? ' failed' + (v.note ? ': ' + v.note : '') : ' cancelled') }));
+      kids.push(el('button', { type: 'button', class: 'btn mini', text: (v.status === 'failed' ? 'Try the ' : 'Generate ') + name.toLowerCase(), onclick: open }));
+    }
+    return kids.length ? el('div', { class: 'vid' }, kids) : null;
+  }
+
+  function storyRow(s) {
+    var ps = planState(s);
+    var product = view.edition === 'product';
+    var main = s.tickets.filter(function (t) { return t.key === s.mainKey; })[0] || s.tickets[0];
+    var subs = s.tickets.filter(function (t) { return t !== main; });
+
+    // Jira stage
+    var jira = stage(jiraKind(main.statusCategory), s.fromUrl ? 'Source' : 'Jira', [
+      el('span', { class: 'strong', text: main.status || 'Unknown' }),
+      link(main.url, main.key, 'mono')]);
+
+    // Artifacts stage
+    var art;
+    if (ps === 'planned') art = stage('done', 'Artifacts', [
+      el('span', { class: 'strong', text: 'Ready' }),
+      el('span', { class: 'stage-links' }, [link(s.planned.mapUrl, 'Task plan map'), s.planned.docUrl ? link(s.planned.docUrl, 'Models doc') : null]),
+      s.planned.modules ? el('span', { class: 'small', text: (s.planned.modules.length === 1 ? 'One build prompt for the whole story' : s.planned.modules.length + ' build prompts in the map') + ', planned ' + fmtDate(s.planned.plannedOn) }) : null,
+      estimateLine(s.planned.estimate),
+      s.planned.autoRun ? el('span', { class: 'small', text: 'Planned on its own, from the story alone' +
+        (s.planned.autoRun.usage ? ', ' + usageText(s.planned.autoRun.usage) : '') + '. Regenerate adds the requirements and mockup.' }) : null,
+      s.questions && s.questions.count ? el('div', { class: 'qline' }, [
+        el('button', { type: 'button', class: 'btn mini', 'aria-label': 'Open questions of ' + s.label + ': ' + s.questions.count,
+          onclick: function () { openQuestions(s, false); } }, ['Open questions', el('span', { class: 'qcount', text: String(s.questions.count) })]),
+        s.questions.blocking ? el('span', { class: 'small', text: s.questions.blocking + ' blocking' }) : null]) : null,
+      videoLine(s, 'workflow', true)]);
+    else if (ps === 'approve') {
+      var waitReq = requestOf(s);
+      var rem = view.reminders || {};
+      art = stage('wait', 'Artifacts', [el('span', { class: 'strong', text: 'Waiting for your OK' }),
+        el('span', { class: 'small', text: 'Moved to ' + view.inProgress + ', seen ' + ago(waitReq.at) + '. Nothing runs until you press Plan it: Claude Code then asks you for the inputs.' }),
+        waitReq.remindersOff ? el('span', { class: 'small', text: 'Notification reminders dismissed ' + ago(waitReq.remindersOff) })
+          : rem.active ? el('span', { class: 'small', text: 'Notifying you again every ' + rem.everyMinutes + ' min until ' + rem.untilClock }) : null]);
+    } else if (ps === 'pending') {
+      var stopped = requestOf(s);
+      var why = stopped && stopped.kind === 'auto' && stopped.note
+        ? (stopped.status === 'needs-inputs' ? 'StoryPilot could not read the story: ' : 'StoryPilot stopped: ') + stopped.note : null;
+      art = stage('wait', 'Artifacts', [el('span', { class: 'strong', text: 'Needs your inputs' }),
+        el('span', { class: 'small', text: why || 'The story’s link is enough to start' })]);
+    } else if (ps === 'requested') {
+      var req = requestOf(s);
+      art = req.kind === 'auto'
+        ? stage('active', 'Artifacts', [el('span', { class: 'strong', text: 'Planning on its own' }),
+          el('span', { class: 'small', text: 'Started ' + ago(req.at) + ': reading the story, then the storypilot-planner agent. A notification says when it is done.' })])
+        : stage('active', 'Artifacts', [el('span', { class: 'strong', text: 'Planning' }), el('span', { class: 'small', text: 'Sent to Claude Code ' + ago(req.at) })]);
+    } else if (ps === 'before') art = stage('idle', 'Artifacts', [el('span', { class: 'strong', text: 'None' }), el('span', { class: 'small', text: 'Started before StoryPilot' })]);
+    else art = stage('idle', 'Artifacts', [el('span', { class: 'strong', text: 'Not started' }),
+      el('span', { class: 'small', text: s.fromUrl ? 'Generate artifacts plans it from its link' : (view.askFirst || !view.autoStart ? 'Asks you' : 'Runs') + ' on the first move to ' + view.inProgress })]);
+
+    // Development stage: the local branch when there is one, and the story's Jira progress either way.
+    var branch = branchOf(s);
+    var dev = devProgress(s);
+    var canFilm = canFilmOf(s);
+    var devStage;
+    if (branch) devStage = stage(dev ? dev.kind : 'active', 'Development', [
+        el('span', { class: 'strong', text: dev ? dev.text : 'Branch ready' }),
+        el('span', { class: 'branch', title: branch, text: branch }),
+        s.development && s.development.module ? el('span', { class: 'small', text: s.development.module + ', since ' + fmtDate(s.development.startedOn) }) : null,
+        s.progress.length ? el('span', { class: 'pill done', text: clean(s.progress[s.progress.length - 1]) }) : null,
+        product ? null : videoLine(s, 'dev', canFilm)]);
+    else if (dev) devStage = stage(dev.kind, 'Development', [
+        el('span', { class: 'strong', text: dev.text }),
+        el('span', { class: 'small', text: 'From Jira ' + dev.key + '; no branch on this machine' })]);
+    else devStage = stage('idle', 'Development', [el('span', { class: 'strong', text: 'No branch yet' })]);
+
+    // The next action. A story already underway shows "Dev in progress" or "Dev complete". Start development is offered
+    // whenever the story has a StoryPilot plan with modules: a story underway without one gets Regenerate artifacts
+    // first, and has Start development once that plan exists.
+    var actions = el('div', { class: 'story-actions' });
+    var act = function (text, cls, fn) { return el('button', { type: 'button', class: cls, text: text, onclick: fn }); };
+    var plan = function () { openPlan(s); };
+    var canStart = !product && !!(s.planned && s.planned.modules && s.planned.modules.length);
+    if (ps === 'approve') {
+      actions.appendChild(act('Plan it', 'btn primary', function () { approve(s, false, this); }));
+      actions.appendChild(act('Dismiss', 'btn link', function () { approve(s, true, this); }));
+    } else if (ps === 'pending') actions.appendChild(act('Add inputs', 'btn primary', plan));
+    else {
+      if (dev) actions.appendChild(el('span', { class: 'status-chip ' + dev.kind, text: dev.kind === 'done' ? 'Dev complete' : 'Dev in progress' }));
+      if (canStart) actions.appendChild(act('Start development', dev && dev.kind === 'done' ? 'btn' : 'btn primary', function () { openDev(s); }));
+      if (dev && dev.kind === 'done' && !canStart) actions.appendChild(act('Regenerate artifacts', 'btn', plan));
+      else if (dev || s.planned) actions.appendChild(act('Regenerate artifacts', 'btn link', plan));
+      else actions.appendChild(act('Generate artifacts', 'btn', plan));
+    }
+
+    var cls = 'story' + (flashIds[s.id] ? ' flash' : ps === 'pending' || ps === 'approve' ? ' attn' : '');
+    return el('article', { class: cls, 'data-story': s.id, 'aria-label': named(s) }, [
+      el('span', { class: 'us', text: s.badge }),
+      el('div', { class: 'story-main' }, [
+        el('div', { class: 'story-title' }, [el('h3', { text: clean(s.title) }),
+          subs.length ? el('div', { class: 'subtickets' }, subs.map(function (t) {
+            return el('span', null, [link(t.url, t.key), ' ' + clean(t.title) + ' (' + (t.status || 'Unknown') + ')']);
+          })) : null]),
+        el('ol', { class: 'track', 'aria-label': 'Progress' }, [jira, art, devStage])]),
+      actions]);
+  }
+
+  /** Plan it (a new Claude Code session in VS Code with the request sent; it asks for the inputs) or Dismiss, on a story waiting for your OK. */
+  function approve(s, dismiss, btn) {
+    var key = (s.tickets.filter(function (t) { return t.requested && t.requested.kind === 'approval'; })[0] || {}).key || s.mainKey;
+    var text = btn.textContent;
+    btn.disabled = true; btn.textContent = dismiss ? 'Dismissing…' : 'Starting Claude Code…';
+    post('/api/approve', { key: key, dismiss: dismiss }).then(function (r) {
+      btn.disabled = false; btn.textContent = text;
+      if (!r.body.ok) { alert((r.body.errors || ['It did not work.']).join('\n')); return; }
+      if (r.body.demo) { alert('Demo mode: nothing was ' + (dismiss ? 'dismissed.' : 'opened. Outside the demo, this starts a Claude Code session with the request:\n\n' + r.body.prompt)); return; }
+      load();
+    }).catch(function () { btn.disabled = false; btn.textContent = text; });
+  }
+
+  // ---- dialogs ----
+  function post(url, body) {
+    return fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-SP-Token': TOKEN }, body: JSON.stringify(body) })
+      .then(function (r) { return r.json().then(function (j) { return { status: r.status, body: j }; }); });
+  }
+  function showErrors(listEl, errors) {
+    listEl.textContent = '';
+    (errors || []).forEach(function (e) { listEl.appendChild(el('li', { text: e })); });
+    listEl.hidden = !(errors && errors.length);
+  }
+  document.querySelectorAll('[data-close]').forEach(function (b) { b.addEventListener('click', function () { b.closest('dialog').close(); }); });
+
+  var MAX_UPLOAD = 30 * 1024 * 1024;
+  function fileOf(id) { var f = $(id).files; return f && f[0] ? f[0] : null; }
+  function readBase64(file) {
+    return new Promise(function (resolve, reject) {
+      var r = new FileReader();
+      r.onload = function () { var s = String(r.result); resolve(s.slice(s.indexOf(',') + 1)); };
+      r.onerror = function () { reject(new Error('Could not read ' + file.name + '.')); };
+      r.readAsDataURL(file);
+    });
+  }
+  /** The plan request. Uploaded files travel as base64 only on the real request; a dry run sends their names. */
+  function planBody(dryRun) {
+    var dev = devProgress(current);
+    var body = { key: current.mainKey, source: $('planSource').value, requirements: $('planRequirements').value,
+      mockup: $('planMockup').value, slug: $('planSlug').value, regenerate: $('planRegen').checked,
+      devState: dev ? (dev.kind === 'done' ? 'done' : 'in-progress') : null, dryRun: dryRun };
+    var jobs = [];
+    [['requirementsUpload', fileOf('planReqFile')], ['mockupUpload', fileOf('planMockFile')]].forEach(function (p) {
+      if (!p[1]) return;
+      if (p[1].size > MAX_UPLOAD) { jobs.push(Promise.reject(new Error(p[1].name + ' is over 30 MB.'))); return; }
+      body[p[0]] = { name: p[1].name };
+      if (!dryRun) jobs.push(readBase64(p[1]).then(function (data) { body[p[0]].data = data; }));
+    });
+    return Promise.all(jobs).then(function () { return body; });
+  }
+  function previewPlan() {
+    if (!current) return;
+    planBody(true).then(function (b) { return post('/api/plan', b); }).then(function (r) {
+      $('planPreview').textContent = r.body.ok ? r.body.prompt : (r.body.errors || []).join('\n');
+    }).catch(function (e) { $('planPreview').textContent = e.message; });
+  }
+  function openPlan(s) {
+    current = s;
+    var regen = !!s.planned, dev = devProgress(s);
+    $('planTitle').textContent = regen || dev ? 'Regenerate artifacts' : 'Generate artifacts';
+    $('planIntro').textContent = named(s) + '. ' +
+      (flashIds[s.id] && !regen ? 'It just moved to ' + view.inProgress + ' for the first time. ' : '') +
+      (dev ? 'Its development is ' + (dev.kind === 'done' ? 'complete' : 'in progress') + ' in Jira; once the artifacts are rebuilt, Start development is offered again. ' : '') +
+      (regen
+        ? 'StoryPilot rebuilds this story’s task plan map and models doc and republishes them at the same links.'
+        : 'Only the story’s link is required. Opens Claude Code in the repo with these inputs typed in: press Enter there to run StoryPilot.');
+    ['planSource', 'planRequirements', 'planMockup', 'planReqFile', 'planMockFile'].forEach(function (id) { $(id).value = ''; });
+    var link = s.source && safeHref(s.source.url);
+    $('planSource').value = link || '';
+    $('planSourceHelp').textContent = link ? 'Filled in: ' + s.source.how + '. Change it to a better source if there is one, from any tool.'
+      : 'Required. The story’s page in Jira, Confluence or any other tool.';
+    $('planSlug').value = s.slug;
+    $('planRegen').checked = false; $('planRegenRow').hidden = !regen;
+    showErrors($('planErrors'), []); $('planResult').hidden = true; $('planPreview').textContent = 'Fill in the story’s link to see it.';
+    if (link) previewPlan();
+    $('planDialog').showModal(); (link ? $('planReqFile') : $('planSource')).focus();
+  }
+  ['planSource', 'planRequirements', 'planMockup', 'planSlug', 'planReqFile', 'planMockFile', 'planRegen'].forEach(function (id) {
+    $(id).addEventListener('change', previewPlan);
+  });
+  $('planGo').addEventListener('click', function () {
+    var btn = this, uploading = fileOf('planReqFile') || fileOf('planMockFile');
+    btn.disabled = true; btn.textContent = uploading ? 'Uploading…' : 'Opening…';
+    planBody(false).then(function (b) { return post('/api/plan', b); }).then(function (r) {
+      btn.disabled = false; btn.textContent = 'Open Claude Code';
+      if (!r.body.ok) return showErrors($('planErrors'), r.body.errors);
+      showErrors($('planErrors'), []);
+      $('planResult').hidden = false;
+      $('planResult').textContent = opened(r, 'VS Code is opening on the repo, then Claude Code with the instruction typed in. Press Enter there to start.');
+      load();
+    }).catch(function (e) { btn.disabled = false; btn.textContent = 'Open Claude Code'; showErrors($('planErrors'), [e.message]); });
+  });
+
+  // Plan from a story URL: check the link (what could be read from here, or why not), then send it to Claude Code.
+  var urlChecked = null;
+  function focusUrl() { $('urlBox').scrollIntoView({ block: 'center' }); $('urlInput').focus(); }
+  function urlBody(dryRun) { return { url: $('urlInput').value.trim(), title: urlChecked ? $('urlName').value : '', text: $('urlText').value, dryRun: dryRun }; }
+  function urlReset() {
+    urlChecked = null; $('urlFound').hidden = true; $('urlResult').hidden = true; $('urlGo').disabled = false;
+    $('urlText').value = ''; $('urlName').value = ''; $('urlPaste').open = false; showErrors($('urlErrors'), []);
+  }
+  function urlShow(b) {
+    var read = b.read, line = $('urlRead');
+    line.textContent = '';
+    line.appendChild(el('span', { class: 'pill ' + (read.ok ? 'done' : 'wait'), text: b.tool + (read.ok ? ': read' : ': not readable from here') }));
+    line.appendChild(document.createTextNode(read.ok ? read.how + ', ' + read.chars.toLocaleString('en-US') + ' characters. It becomes ' + b.key + ' in the list.' : read.reason + ' ' + read.next));
+    if (!$('urlName').value) $('urlName').value = b.title || '';
+    $('urlExcerpt').hidden = !read.ok; $('urlExcerpt').textContent = read.ok ? read.excerpt + (read.chars > read.excerpt.length ? ' …' : '') : '';
+    if (!read.ok) $('urlPaste').open = true;
+    $('urlPrompt').textContent = b.prompt;
+    $('urlFound').hidden = false;
+  }
+  function urlSend(dryRun, btn, busy) {
+    var text = btn.textContent;
+    btn.disabled = true; btn.textContent = busy;
+    return post('/api/plan-url', urlBody(dryRun)).then(function (r) {
+      btn.disabled = false; btn.textContent = text;
+      showErrors($('urlErrors'), r.body.ok ? [] : r.body.errors || ['It did not work.']);
+      return r;
+    }).catch(function (e) { btn.disabled = false; btn.textContent = text; showErrors($('urlErrors'), [e.message]); return null; });
+  }
+  $('urlForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var pasted = $('urlText').value, name = $('urlName').value;
+    urlReset(); $('urlText').value = pasted;
+    urlSend(true, $('urlCheck'), 'Reading the link…').then(function (r) {
+      if (!r || !r.body.ok) return;
+      if (r.body.inList) {
+        var s = view.stories.filter(function (x) { return x.tickets.some(function (t) { return t.key === r.body.inList; }); })[0];
+        if (s) { openPlan(s); return; }
+      }
+      urlChecked = $('urlInput').value.trim();
+      if (pasted) $('urlName').value = name;
+      urlShow(r.body);
+    });
+  });
+  $('urlInput').addEventListener('input', function () { if (urlChecked && this.value.trim() !== urlChecked) urlReset(); });
+  $('urlText').addEventListener('change', function () { urlSend(true, $('urlGo'), 'Checking…').then(function (r) { if (r && r.body.ok && r.body.read) urlShow(r.body); }); });
+  $('urlSampleGo').addEventListener('click', function () { $('urlInput').value = view.sampleUrl; $('urlSample').hidden = true; $('urlCheck').click(); });
+  $('urlClear').addEventListener('click', function () { urlReset(); $('urlInput').value = ''; $('urlInput').focus(); });
+  $('urlGo').addEventListener('click', function () {
+    urlSend(false, this, 'Opening…').then(function (r) {
+      if (!r || !r.body.ok) return;
+      $('urlResult').hidden = false;
+      $('urlResult').textContent = opened(r, r.body.key + ' is in the list. VS Code is opening on the repo, then Claude Code with the request typed in. Press Enter there to start.');
+      $('urlGo').disabled = true;
+      load();
+    });
+  });
+
+  // Connect Jira
+  function openJira() {
+    var j = (view && view.jira) || {};
+    var often = every((view && view.watcher && view.watcher.everyMinutes) || 5);
+    $('jiraIntro').textContent = view && view.demo ? 'The demo shows sample stories and connects to nothing. Run node install.cjs, set your Jira site in config.json, and start the dashboard without --demo.'
+      : !j.site ? 'Set jira.site in config.json first, such as your-team.atlassian.net, then restart the dashboard.'
+      : j.via === 'claude' ? 'Jira is connected through Claude’s Jira account, checked ' + jiraCadence(view.watcher) + '. An API token is optional.'
+      : j.via === 'env' ? 'Connected to ' + j.site + ' with the JIRA_* environment variables.'
+      : j.via === 'config' ? 'Connected to ' + j.site + ' with jira.email and jira.apiToken from config.local.json.'
+      : j.connected ? 'Connected to ' + j.site + '. This page checks Jira ' + often + '. To use another token, enter it below.'
+      : j.canStoreToken ? 'With Jira connected, this page checks it ' + often + ' and opens itself on a story the first time it moves to ' + view.inProgress + '.'
+      : 'Set JIRA_EMAIL and JIRA_API_TOKEN in the environment the dashboard starts in, or put jira.email and jira.apiToken in config.local.json, which git ignores. Then restart the dashboard.';
+    var form = !!(j.canStoreToken && j.site && j.via !== 'env' && j.via !== 'config');
+    $('jiraFields').hidden = !form; $('jiraGo').hidden = !form;
+    $('jiraEmail').value = '';
+    $('jiraToken').value = '';
+    $('jiraDisconnect').hidden = !(j.connected && j.via === 'dashboard');
+    showErrors($('jiraErrors'), []); $('jiraResult').hidden = true;
+    $('jiraDialog').showModal(); if (form) $('jiraEmail').focus();
+  }
+  $('jiraBtn').addEventListener('click', openJira);
+
+  // ---- the daily Jira check time ----
+  /** The reminders keep their length after the check (30 minutes by default), so they move with the time. */
+  function timeHelp() {
+    var t = $('checkTime').value, rem = (view && view.reminders) || {}, win = rem.windowMinutes || 30;
+    if (!/^\d{2}:\d{2}$/.test(t)) { $('timeHelp').textContent = 'Pick a time, for example 1:00 PM.'; return; }
+    var p = t.split(':'), m = (Number(p[0]) * 60 + Number(p[1]) + win) % 1440;
+    var until = String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
+    $('timeHelp').textContent = 'A story waiting for Plan it is notified again every ' + (rem.everyMinutes || 10) + ' minutes until ' + clock(until) +
+      '. The new time starts from its next occurrence: if it has already passed today, the next check is tomorrow. Sync with Jira now still checks at once.';
+  }
+  function openTime() {
+    var w = (view && view.watcher) || {};
+    $('checkTime').value = w.dailyAt || '13:00';
+    timeHelp();
+    showErrors($('timeErrors'), []); $('timeResult').hidden = true;
+    $('timeDialog').showModal(); $('checkTime').focus();
+  }
+  $('timeBtn').addEventListener('click', openTime);
+  $('checkTime').addEventListener('input', function () { timeHelp(); $('timeResult').hidden = true; });
+  $('timeForm').addEventListener('submit', function (e) { e.preventDefault(); $('timeGo').click(); });
+  $('timeGo').addEventListener('click', function () {
+    var btn = this; btn.disabled = true; btn.textContent = 'Saving…';
+    post('/api/jira/schedule', { dailyAt: $('checkTime').value }).then(function (r) {
+      btn.disabled = false; btn.textContent = 'Save';
+      if (!r.body.ok) return showErrors($('timeErrors'), r.body.errors);
+      showErrors($('timeErrors'), []);
+      $('timeResult').hidden = false;
+      $('timeResult').textContent = (r.body.changed ? 'Saved. ' : 'No change. ') + 'Jira is checked every day at ' + clock(r.body.dailyAt) +
+        '. Next check: ' + when(r.body.nextAt) + '.';
+      load();
+    }).catch(function (e) { btn.disabled = false; btn.textContent = 'Save'; showErrors($('timeErrors'), [e.message]); });
+  });
+  $('syncBtn').addEventListener('click', function () {
+    var btn = this, before = view && view.watcher ? view.watcher.lastOk : null, tries = 0;
+    btn.disabled = true; btn.textContent = 'Syncing with Jira…';
+    var done = function () { btn.disabled = false; btn.textContent = 'Sync with Jira now'; };
+    post('/api/jira/sync', {}).then(function (r) {
+      if (!r.body.ok) { done(); alert((r.body.errors || ['It did not work.']).join('\n')); return; }
+      var poll = setInterval(function () {
+        tries++;
+        load().then(function () {
+          var w = (view && view.watcher) || {};
+          if ((w.lastOk && w.lastOk !== before) || tries >= 30) { clearInterval(poll); done(); }
+        });
+      }, 4000);
+    }).catch(done);
+  });
+  $('jiraGo').addEventListener('click', function () {
+    var btn = this; btn.disabled = true; btn.textContent = 'Checking with Jira…';
+    post('/api/jira/connect', { email: $('jiraEmail').value, token: $('jiraToken').value }).then(function (r) {
+      btn.disabled = false; btn.textContent = 'Check and connect';
+      $('jiraToken').value = '';
+      if (!r.body.ok) return showErrors($('jiraErrors'), r.body.errors);
+      showErrors($('jiraErrors'), []);
+      $('jiraResult').hidden = false;
+      $('jiraResult').textContent = 'Connected. This page now watches Jira.';
+      $('jiraDisconnect').hidden = false;
+      load();
+    }).catch(function (e) { btn.disabled = false; btn.textContent = 'Check and connect'; showErrors($('jiraErrors'), [e.message]); });
+  });
+  $('jiraDisconnect').addEventListener('click', function () {
+    post('/api/jira/disconnect', {}).then(function () {
+      $('jiraResult').hidden = false; $('jiraResult').textContent = 'Disconnected. The stored token was deleted.';
+      $('jiraDisconnect').hidden = true; load();
+    });
+  });
+
+  // Start development: in the project folder itself. The page changes nothing in git; Claude Code asks first.
+  function devBody(dryRun) {
+    return { key: current.mainKey, promptId: $('devModule').value, branch: $('devBranch').value.trim(), dryRun: dryRun };
+  }
+  /** One plain sentence on what happens to the folder's branch and uncommitted work. */
+  function devGitText(g, branch) {
+    if (!g) return '';
+    if (g.onBranch) return 'This folder is already on ' + branch + ': nothing is stashed or switched, and the build continues where it stopped.';
+    var on = g.current ? 'on ' + g.current : 'not on a branch';
+    var local = g.localFiles ? ' Your ' + g.localFiles + ' other untracked file' + (g.localFiles === 1 ? ' stays where it is.' : 's stay where they are.') : '';
+    return g.work
+      ? 'This folder is ' + on + ' with ' + g.work + ' uncommitted change' + (g.work === 1 ? '' : 's') + '. Claude Code asks whether to switch to ' + branch +
+        ': it stashes them or commits them first, whichever you pick.' + local
+      : 'This folder is ' + on + ' with no uncommitted work: Claude Code asks whether to switch to ' + branch + '.' + local;
+  }
+  function devPreview() {
+    $('devFolder').value = view.repo || '';
+    $('devGit').textContent = '';
+    post('/api/develop', devBody(true)).then(function (r) {
+      // Steps only: the build prompt stays in the task map.
+      $('devPreview').textContent = r.body.ok ? r.body.steps.map(function (x, i) { return (i + 1) + '. ' + x; }).join('\n')
+        : (r.body.errors || []).join('\n');
+      if (r.body.ok && r.body.git) { $('devFolder').value = r.body.git.folder; $('devGit').textContent = devGitText(r.body.git, $('devBranch').value.trim()); }
+    });
+  }
+  function openDev(s) {
+    current = s;
+    $('devIntro').textContent = named(s) + '.';
+    $('devMapLink').href = safeHref(s.planned.mapUrl) || '#';
+    var sel = $('devModule'); sel.textContent = '';
+    (s.planned.modules || []).forEach(function (m) { sel.appendChild(el('option', { value: m.promptId, text: m.label })); });
+    $('devBranch').value = (s.development && s.development.branch) || s.branches.filter(function (b) { return b.indexOf('origin/') !== 0; })[0] || s.suggestedBranch;
+    $('devConfirm').checked = false; $('devGo').disabled = true;
+    showErrors($('devErrors'), []); $('devResult').hidden = true;
+    devPreview();
+    $('devDialog').showModal(); sel.focus();
+  }
+  $('devModule').addEventListener('change', devPreview);
+  $('devBranch').addEventListener('change', devPreview);
+  $('devConfirm').addEventListener('change', function () { $('devGo').disabled = !this.checked; });
+  $('devGo').addEventListener('click', function () {
+    var btn = this; btn.disabled = true; btn.textContent = 'Opening…';
+    post('/api/develop', devBody(false)).then(function (r) {
+      btn.textContent = 'Open new window';
+      if (!r.body.ok) { btn.disabled = false; return showErrors($('devErrors'), r.body.errors || []); }
+      showErrors($('devErrors'), []);
+      $('devResult').hidden = false;
+      $('devResult').textContent = opened(r, 'A new VS Code window is opening for this story on ' + r.body.git.folder + '. Claude Code opens in it with the request typed in: press Enter. ' +
+        'It asks before it stashes, commits or switches branch.');
+      load();
+    }).catch(function (e) { btn.disabled = false; btn.textContent = 'Open new window'; showErrors($('devErrors'), [e.message]); });
+  });
+
+  // Walkthrough videos: Claude Code runs the agent (plan, your approval, build); this page sends the request.
+  var vidKind = null, vidOk = false;
+  function syncVidGo() { $('vidGo').disabled = !($('vidConfirm').checked && vidOk); }
+  function vidBody(dryRun) {
+    return { key: current.mainKey, kind: vidKind, scope: $('vidScope').value, restart: $('vidRestart').checked, dryRun: dryRun };
+  }
+  function vidPreview() {
+    post('/api/walkthrough', vidBody(true)).then(function (r) {
+      vidOk = !!r.body.ok;
+      $('vidPreview').textContent = r.body.ok ? r.body.steps.map(function (x, i) { return (i + 1) + '. ' + x; }).join('\n') : '';
+      showErrors($('vidErrors'), r.body.ok ? [] : r.body.errors);
+      var c = r.body.commit;
+      if (vidKind === 'dev' && c) {
+        var plural = function (n, w) { return n + ' ' + w + (n === 1 ? '' : 's'); };
+        $('vidPush').textContent = 'Films the last commit on ' + c.branch + ': ' + c.hash + ', ' + fmtDate(c.date) + ', “' + c.subject + '”' +
+          (c.unpushed ? ' (' + plural(c.unpushed, 'commit') + ' not pushed yet, included)' : '') + '. ' +
+          (c.onBranch
+            ? (c.work ? 'Your ' + plural(c.work, 'uncommitted change') + ' are set aside while the screens are captured and come back right after.'
+              : 'Nothing uncommitted: the folder already matches that commit.')
+            : 'This folder is on ' + (c.current || 'another branch') + ': Claude Code asks before it switches, stashing or committing your work first. It comes back when you return.');
+      } else if (vidKind === 'dev') $('vidPush').textContent = 'Nothing committed on the story’s branch yet.';
+      syncVidGo();
+    }).catch(function (e) { vidOk = false; syncVidGo(); showErrors($('vidErrors'), [e.message]); });
+  }
+  function openVid(s, kind) {
+    current = s; vidKind = kind;
+    var v = (s.videos || {})[kind] || {};
+    var name = kind === 'dev' ? 'Dev walkthrough' : 'Workflow walkthrough';
+    $('vidTitle').textContent = v.latest ? 'Regenerate the ' + name.toLowerCase() : name + ' video';
+    $('vidIntro').textContent = named(s) + '. ' +
+      (v.latest ? 'The video from ' + fmtDate(v.latest.at) + ' is kept; this makes a new one.' : '');
+    var sel = $('vidScope'); sel.textContent = '';
+    var scopes = ['The whole story'].concat(((s.planned && s.planned.modules) || []).map(function (m) { return m.label; }).filter(function (m) { return m !== 'The whole story'; }));
+    scopes.forEach(function (label) { sel.appendChild(el('option', { value: label, text: label })); });
+    var preferred = v.scope || (kind === 'dev' && s.development && s.development.module) || scopes[0];
+    sel.value = scopes.indexOf(preferred) >= 0 ? preferred : scopes[0];
+    $('vidScopeHelp').textContent = kind === 'dev' ? 'What has been built so far.' : 'The whole story, or one part of the task plan map.';
+    $('vidNote').textContent = kind === 'dev'
+      ? 'Claude Code films what is committed on the story’s branch, in this project folder: it sets uncommitted changes aside, runs the app, captures the real screens, puts the changes back and shows you a plan. Nothing is built until you approve it. When the 60-second video is ready, a notification tells you and Watch appears here.'
+      : 'Claude Code runs the workflow-walkthrough agent: it reads the task plan map, writes a storyboard and shows you the plan. Nothing is built until you approve it. When the 60-second video is ready, a notification tells you and Watch appears here.';
+    $('vidConfirmText').textContent = kind === 'dev'
+      ? 'Open the story’s VS Code window with Claude Code and this request typed in. Nothing is stashed or switched until you answer its questions.'
+      : 'Open Claude Code in the repo with this request typed in.';
+    $('vidRestartRow').hidden = !isBusy(v); $('vidRestart').checked = false;
+    if (isBusy(v)) $('vidRestartText').textContent = 'Start again. A ' + name.toLowerCase() + ' is already under way (' + VIDEO_STATUS[v.status].toLowerCase() + ', ' + ago(v.at) + ').';
+    $('vidPush').hidden = kind !== 'dev'; $('vidPush').textContent = 'Checking what is committed…';
+    $('vidConfirm').checked = false; vidOk = false; syncVidGo();
+    showErrors($('vidErrors'), []); $('vidResult').hidden = true; $('vidPreview').textContent = '';
+    $('vidGo').textContent = 'Open Claude Code';
+    vidPreview();
+    $('vidDialog').showModal(); sel.focus();
+  }
+  $('vidScope').addEventListener('change', vidPreview);
+  $('vidRestart').addEventListener('change', vidPreview);
+  $('vidConfirm').addEventListener('change', syncVidGo);
+  $('vidGo').addEventListener('click', function () {
+    var btn = this; btn.disabled = true; btn.textContent = 'Opening…';
+    post('/api/walkthrough', vidBody(false)).then(function (r) {
+      btn.textContent = 'Open Claude Code';
+      if (!r.body.ok) { btn.disabled = false; return showErrors($('vidErrors'), (r.body.errors || []).concat(r.body.results || [])); }
+      showErrors($('vidErrors'), []);
+      $('vidResult').hidden = false;
+      $('vidResult').textContent = opened(r, (r.body.results || []).join('\n') + ((r.body.results || []).length ? '\n\n' : '') +
+        (vidKind === 'dev' ? 'The story’s VS Code window is opening' : 'VS Code is opening on the repo') +
+        ', then Claude Code with the request typed in. Press Enter there: it plans the video and asks before building it.');
+      load();
+    }).catch(function (e) { btn.disabled = false; btn.textContent = 'Open Claude Code'; showErrors($('vidErrors'), [e.message]); });
+  });
+
+  // Open questions: gathered from the artifacts when they are generated (the map's "To confirm" list and the models
+  // doc's open points, which it splits by who answers them: the owners in config.json), to be asked of the people
+  // they name.
+  var qData = null, qWho = 'All', qStory = null;
+  var Q_GROUPS = [['map', 'To confirm', 'task plan map'], ['doc', 'Open points by owner', 'models doc']];
+  function qShown() {
+    return (qData ? qData.questions : []).filter(function (q) { return qWho === 'All' || q.askOf.indexOf(qWho) >= 0; });
+  }
+  function renderQuestions() {
+    var list = $('qList'), f = $('qFilter');
+    list.textContent = ''; f.textContent = '';
+    if (!qData) return;
+    var whos = ['All'];
+    qData.questions.forEach(function (q) { q.askOf.forEach(function (w) { if (whos.indexOf(w) < 0) whos.push(w); }); });
+    var order = ['All'].concat((view.owners || []).map(function (o) { return o.label; }));
+    var rank = function (w) { var i = order.indexOf(w); return i < 0 ? 99 : i; };
+    whos.sort(function (a, b) { return rank(a) - rank(b) || a.localeCompare(b); });
+    whos.forEach(function (w) {
+      var n = w === 'All' ? qData.questions.length : qData.questions.filter(function (q) { return q.askOf.indexOf(w) >= 0; }).length;
+      f.appendChild(el('button', { type: 'button', class: 'chip', 'aria-pressed': String(qWho === w), onclick: function () {
+          qWho = w; renderQuestions();
+          var pressed = $('qFilter').querySelector('[aria-pressed="true"]'); if (pressed) pressed.focus(); // the chips were rebuilt
+        } },
+        [w === 'All' ? 'All' : 'For ' + w, el('span', { class: 'count', text: String(n) })]));
+    });
+    var shown = qShown();
+    Q_GROUPS.forEach(function (g) {
+      var items = shown.filter(function (q) { return q.from === g[0]; });
+      if (!items.length) return;
+      list.appendChild(el('section', { class: 'qgroup', 'aria-label': g[1] }, [
+        el('h3', { text: g[1] + ' · ' + g[2] + ' (' + items.length + ')' }),
+        el('ol', null, items.map(function (q) {
+          return el('li', { class: 'q' }, [el('span', { class: 'qid', text: q.id }), el('div', null, [
+            el('p', { text: q.text }),
+            el('div', { class: 'qmeta' }, [el('span', { class: 'small', text: 'Ask' })]
+              .concat(q.askOf.map(function (w) { return el('span', { class: 'who', text: w }); }))
+              .concat([q.blocking ? el('span', { class: 'pill wait', text: 'Blocking' }) : null,
+                q.mapRef ? el('span', { class: 'small', text: 'with map Q' + q.mapRef }) : null]))])]);
+        }))]));
+    });
+    if (!shown.length) list.appendChild(el('p', { class: 'qempty', text: 'No questions for ' + qWho + '.' }));
+    $('qCopy').textContent = qWho === 'All' ? 'Copy all' : 'Copy ' + shown.length + ' for ' + qWho;
+    $('qCopy').disabled = !shown.length;
+  }
+  function openQuestions(s, offered) {
+    qStory = s; qData = null; qWho = 'All';
+    var head = named(s) + '. ';
+    $('qIntro').textContent = head + 'Loading the questions…';
+    $('qList').textContent = ''; $('qFilter').textContent = ''; $('qCopied').textContent = '';
+    $('qCopy').textContent = 'Copy all'; $('qCopy').disabled = true;
+    $('qMap').href = safeHref(s.planned.mapUrl) || '#';
+    var v = s.videos && s.videos.workflow;
+    $('qNext').hidden = !(offered && v && !v.latest && !isBusy(v));
+    $('qDialog').showModal();
+    fetch('/api/questions?slug=' + encodeURIComponent(s.slug)).then(function (r) { return r.json(); }).then(function (d) {
+      if (qStory !== s) return;
+      if (!d.ok) { $('qIntro').textContent = head + (d.errors || []).join(' '); return; }
+      qData = d;
+      var count = function (from) { return d.questions.filter(function (q) { return q.from === from; }).length; };
+      var blocking = d.questions.filter(function (q) { return q.blocking; }).length;
+      $('qIntro').textContent = head + d.questions.length + ' questions gathered from the artifacts' + (d.gatheredOn ? ' on ' + fmtDate(d.gatheredOn) : '') +
+        ': ' + count('map') + ' from the task plan map and ' + count('doc') + ' from the models doc. Until each is answered, the map’s choice stands.' +
+        (blocking ? ' ' + blocking + ' of them ' + (blocking === 1 ? 'blocks' : 'block') + ' the build.' : '');
+      if (d.sources && d.sources.map && d.sources.map.url) $('qMap').href = safeHref(d.sources.map.url) || '#';
+      var focusWasClose = document.activeElement && document.activeElement.hasAttribute('data-close');
+      renderQuestions();
+      // The dialog opens on Close while loading; once the list is in, start on the "All" filter.
+      if (focusWasClose) { var first = $('qFilter').querySelector('.chip'); if (first) first.focus(); }
+    }).catch(function (e) { if (qStory === s) $('qIntro').textContent = head + e.message; });
+  }
+  /** Plain text of the questions on show, ready to paste into a chat or an email. */
+  function questionsText() {
+    var s = qStory, shown = qShown();
+    var full = function (u) { return u.charAt(0) === '/' ? location.origin + u : u; };
+    var lines = [named(s),
+      'Open questions' + (qWho === 'All' ? '' : ' for ' + qWho) + ', gathered from the artifacts' + (qData.gatheredOn ? ' on ' + fmtDate(qData.gatheredOn) : '')];
+    Q_GROUPS.forEach(function (g) {
+      var items = shown.filter(function (q) { return q.from === g[0]; });
+      if (!items.length) return;
+      lines.push('', g[1] + ' (' + g[2] + ')');
+      items.forEach(function (q) { lines.push(q.id + '. ' + q.text + ' [Ask: ' + q.askOf.join(', ') + (q.blocking ? '; blocking' : '') + ']'); });
+    });
+    lines.push('');
+    if (qData.sources.map.url) lines.push('Task plan map: ' + full(qData.sources.map.url));
+    if (qData.sources.doc.url) lines.push('Models doc: ' + full(qData.sources.doc.url));
+    return lines.join('\n');
+  }
+  function copyText(text) {
+    if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text);
+    return new Promise(function (resolve, reject) {
+      var t = el('textarea', { class: 'sr-only', readonly: '' });
+      t.value = text; (document.querySelector('dialog[open]') || document.body).appendChild(t); t.select();
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+      t.remove();
+      if (ok) resolve(); else reject(new Error('This browser blocked copying: select the list and copy it by hand.'));
+    });
+  }
+  $('qCopy').addEventListener('click', function () {
+    var n = qShown().length;
+    copyText(questionsText()).then(function () {
+      $('qCopied').textContent = 'Copied ' + n + ' question' + (n === 1 ? '' : 's') + ', with the links. Paste them into a chat or an email.';
+    }, function (e) { $('qCopied').textContent = e.message; });
+  });
+  $('qNext').addEventListener('click', function () { var s = qStory; $('qDialog').close(); openVid(s, 'workflow'); });
+
+  // ---- load ----
+  var boot = null;
+  function load() {
+    return fetch('/api/stories').then(function (r) { if (!r.ok) throw new Error('The dashboard answered ' + r.status); return r.json(); })
+      .then(function (v) {
+        // The server restarted: reload for its page code and action token, unless a form is open (then on a later load).
+        if (boot && v.boot && v.boot !== boot && !document.querySelector('dialog[open]')) { location.reload(); return; }
+        if (!boot) boot = v.boot;
+        view = v; render(); focusStories();
+      })
+      .catch(function (e) {
+        $('syncText').textContent = 'Could not load the stories';
+        var n = $('notices'); n.textContent = '';
+        n.appendChild(el('div', { class: 'notice bad', role: 'alert' }, [el('p', { text: e.message + '. Check that the dashboard server is running, then refresh.' }),
+          el('button', { type: 'button', class: 'btn', text: 'Try again', onclick: load })]));
+      });
+  }
+
+  /** Highlights the stories named in ?story= and opens Generate artifacts on the first one that has none yet. */
+  function focusStories() {
+    if (!focusKeys.length) return;
+    var keys = focusKeys; focusKeys = [];
+    history.replaceState(null, '', location.pathname); // a reload does not reopen the form
+    var hits = view.stories.filter(function (s) { return s.tickets.some(function (t) { return keys.indexOf(t.key) >= 0; }); });
+    if (!hits.length) return;
+    hits.forEach(function (s) { flashIds[s.id] = true; });
+    if (moduleFilter !== 'All' && hits.some(function (s) { return s.area !== moduleFilter; })) moduleFilter = hits.length === 1 ? hits[0].area : 'All';
+    render();
+    var first = document.querySelector('.story.flash');
+    if (first) first.scrollIntoView({ block: 'center' });
+    // A story planning on its own needs no form, and one waiting for your OK shows its Plan it button instead of the form.
+    var todo = hits.filter(function (s) { return !s.planned && !isAutoRunning(s) && !isAwaiting(s); })[0];
+    if (document.querySelector('dialog[open]')) return;
+    if (offerKind) {
+      var kind = offerKind; offerKind = null;
+      var asks = kind === 'questions' && hits.filter(function (s) { return s.planned && s.questions && s.questions.count; })[0];
+      if (asks) { openQuestions(asks, true); return; }
+      var offer = hits.filter(function (s) { return s.planned && s.videos && s.videos.workflow && !isBusy(s.videos.workflow); })[0];
+      if (offer) { openVid(offer, 'workflow'); return; }
+    }
+    if (todo) openPlan(todo);
+  }
+
+  $('refresh').addEventListener('click', load);
+  load();
+  setInterval(function () { if (!document.querySelector('dialog[open]')) load(); }, 60000);
+})();
+</script>
+</body>
+</html>

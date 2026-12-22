@@ -1,0 +1,481 @@
+<title>SHOP-142 Request a refund for an order: Task Map</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600&family=Source+Sans+3:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+
+:root{
+  --ground:#FAFAF8;
+  --surface:#FFFFFF;
+  --surface-2:#F0F2EE;
+  --ink:#15181A;
+  --ink-2:#525A5E;
+  --ink-3:#757D80;
+  --rule:#E1E4DF;
+  --rule-strong:#C8CDC5;
+  --accent:#1F5C3D;
+  --accent-soft:#E3EFE8;
+  --accent-rule:#BCD7C7;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --ground:#101211;
+    --surface:#181B1A;
+    --surface-2:#1F2422;
+    --ink:#E9EDEA;
+    --ink-2:#A6AFAA;
+    --ink-3:#88918C;
+    --rule:#272D2A;
+    --rule-strong:#38403C;
+    --accent:#5FBE8C;
+    --accent-soft:#16291F;
+    --accent-rule:#26402F;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --ground:#101211;
+  --surface:#181B1A;
+  --surface-2:#1F2422;
+  --ink:#E9EDEA;
+  --ink-2:#A6AFAA;
+  --ink-3:#88918C;
+  --rule:#272D2A;
+  --rule-strong:#38403C;
+  --accent:#5FBE8C;
+  --accent-soft:#16291F;
+  --accent-rule:#26402F;
+}
+
+*{box-sizing:border-box}
+body{
+  background:var(--ground);color:var(--ink);
+  font-family:"Source Sans 3",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:900px;margin:0 auto;padding-block:40px 72px;padding-left:20px;padding-right:20px}
+
+.eyebrow{
+  font-family:"JetBrains Mono",ui-monospace,monospace;
+  font-size:11px;letter-spacing:.13em;text-transform:uppercase;color:var(--accent);margin:0 0 12px;
+}
+h1{
+  font-family:Newsreader,Georgia,serif;font-weight:600;
+  font-size:clamp(1.9rem,4.5vw,2.7rem);line-height:1.08;letter-spacing:-.01em;
+  margin:0 0 12px;text-wrap:balance;
+}
+.standfirst{margin:0 0 30px;max-width:62ch;color:var(--ink-2);font-size:1.03rem}
+
+.facts{display:flex;flex-wrap:wrap;gap:1px;background:var(--rule);
+  border:1px solid var(--rule);border-radius:6px;overflow:hidden;margin-bottom:22px}
+.fact{flex:1 1 140px;background:var(--surface);padding:13px 15px}
+.fact-n{font-family:Newsreader,Georgia,serif;font-size:1.55rem;font-weight:600;line-height:1;font-variant-numeric:tabular-nums}
+.fact-l{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:9.5px;
+  letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);margin-top:6px}
+
+.toc{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}
+.toc a{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--ink);text-decoration:none;
+  background:var(--surface);border:1px solid var(--rule);border-radius:4px;padding:4px 10px}
+.toc a:hover{border-color:var(--accent-rule);background:var(--accent-soft)}
+.toc a span{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:11px;font-weight:500;color:var(--accent)}
+.legend{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;font-size:13px;color:var(--ink-3);margin:0 0 38px}
+.legend span{display:inline-flex;align-items:center;gap:7px}
+
+.stage{margin-top:42px}
+.stage-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:10px 14px;margin-bottom:6px}
+.stage-code{
+  font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.78rem;font-weight:500;
+  color:var(--accent);border:1px solid var(--accent-rule);background:var(--accent-soft);
+  border-radius:4px;padding:2px 9px;
+}
+h2{font-family:Newsreader,Georgia,serif;font-weight:600;font-size:1.36rem;line-height:1.25;margin:0;letter-spacing:-.005em;text-wrap:balance}
+.stage-when{
+  font-family:"JetBrains Mono",ui-monospace,monospace;font-size:11.5px;color:var(--ink-3);
+  margin-left:auto;white-space:nowrap;
+}
+.stage-note{margin:0 0 20px;color:var(--ink-2);font-size:.95rem;max-width:64ch}
+
+/* ---- the rail ---- */
+.rail{position:relative;padding-left:30px}
+.rail::before{
+  content:"";position:absolute;left:8px;top:8px;bottom:8px;width:2px;
+  background:var(--rule-strong);border-radius:1px;
+}
+.step{position:relative;padding:0 0 22px}
+.step:last-child{padding-bottom:0}
+.step::before{
+  content:"";position:absolute;left:-26px;top:9px;width:10px;height:10px;border-radius:50%;
+  background:var(--surface);border:2px solid var(--accent);
+}
+.step-code{
+  font-family:"JetBrains Mono",ui-monospace,monospace;font-size:10.5px;font-weight:500;
+  letter-spacing:.06em;color:var(--ink-3);display:block;margin-bottom:3px;
+}
+.step-task{
+  font-family:"JetBrains Mono",ui-monospace,monospace;font-size:13.5px;color:var(--ink);
+  margin:0 0 7px;line-height:1.5;overflow-wrap:anywhere;
+}
+.step-meta{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.role{
+  font-family:"JetBrains Mono",ui-monospace,monospace;font-size:10.5px;letter-spacing:.05em;
+  text-transform:uppercase;color:var(--ink-2);background:var(--surface-2);
+  border:1px solid var(--rule);border-radius:3px;padding:2px 8px;
+}
+.opens{font-size:12.8px;color:var(--ink-3);display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}
+.opens b{
+  font-family:"JetBrains Mono",ui-monospace,monospace;font-size:12px;font-weight:500;
+  color:var(--accent);overflow-wrap:anywhere;
+}
+
+/* ---- action bar chips ---- */
+.btns{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+.btn{
+  font-size:12.2px;font-weight:500;line-height:1.5;color:var(--ink-2);
+  border:1px solid var(--rule-strong);background:var(--surface);border-radius:4px;padding:1px 9px;
+}
+.btn.pri{color:var(--accent);border-color:var(--accent-rule);background:var(--accent-soft)}
+.btn i{
+  font-style:normal;font-family:"JetBrains Mono",ui-monospace,monospace;font-size:9.5px;
+  letter-spacing:.05em;text-transform:uppercase;color:var(--ink-3);margin-left:5px;
+}
+.btn.none{border-style:dashed;color:var(--ink-3);background:transparent}
+
+.aside{
+  border:1px solid var(--rule);border-left:3px solid var(--accent);background:var(--surface);
+  padding:14px 17px;border-radius:0 6px 6px 0;margin:20px 0 0;
+}
+.aside h3{font-family:"Source Sans 3",sans-serif;font-size:.9rem;font-weight:600;margin:0 0 6px}
+.aside p{margin:0;font-size:.9rem;color:var(--ink-2);max-width:66ch}
+.aside p+p{margin-top:8px}
+code{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.85em;background:var(--surface-2);
+  border:1px solid var(--rule);border-radius:3px;padding:.06em .34em;color:var(--ink);overflow-wrap:anywhere}
+
+.tables{margin-top:48px}
+.tables h2{margin-bottom:6px}
+.tables .scroller{overflow-x:auto;border:1px solid var(--rule);border-radius:6px;background:var(--surface);margin-bottom:10px}
+.tables table{border-collapse:collapse;width:100%;font-size:13.4px;min-width:560px}
+.tables thead th{text-align:left;font-family:"JetBrains Mono",ui-monospace,monospace;font-size:9.5px;
+  font-weight:500;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-3);
+  padding:10px 14px;background:var(--surface-2);border-bottom:1px solid var(--rule-strong)}
+.tables tbody td{padding:9px 14px;border-bottom:1px solid var(--rule);color:var(--ink-2);vertical-align:top}
+.tables tbody tr:last-child td{border-bottom:0}
+.tables td.cmp{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:12px;color:var(--ink)}
+.tables td.mono{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:11.5px;color:var(--ink)}
+.flag{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:9.5px;letter-spacing:.06em;
+  text-transform:uppercase;color:var(--ink-3);border:1px dashed var(--rule-strong);border-radius:3px;padding:0 6px;margin-left:6px;white-space:nowrap}
+.table-note{font-size:12.6px;color:var(--ink-3);margin:0 0 30px;max-width:70ch}
+
+.stat{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:9.5px;letter-spacing:.07em;text-transform:uppercase;
+  border-radius:3px;padding:1px 7px;white-space:nowrap}
+.stat.ok{color:var(--accent);background:var(--accent-soft);border:1px solid var(--accent-rule)}
+.stat.wait{color:var(--ink-3);border:1px dashed var(--rule-strong)}
+.step.pending::before{border-color:var(--rule-strong);border-style:dashed}
+.step.pending .step-task{color:var(--ink-2)}
+.aside ul{margin:6px 0 0;padding-left:18px;font-size:.9rem;color:var(--ink-2);max-width:66ch}
+.aside li+li{margin-top:3px}
+.fine{margin-top:40px;padding-top:18px;border-top:1px solid var(--rule);
+  font-size:12.4px;color:var(--ink-3);line-height:1.6}
+.fine b{color:var(--ink-2);font-weight:500}
+pre.model{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:12px;line-height:1.55;background:var(--surface-2);border:1px solid var(--rule);border-radius:4px;padding:10px 12px;margin:8px 0 0;overflow-x:auto;color:var(--ink);white-space:pre}
+.step-next{margin:9px 0 0;font-size:12.8px;color:var(--ink-2);max-width:62ch}
+.step-next b{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:12px;font-weight:500;color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@media (max-width:520px){
+  .stage-when{margin-left:0;width:100%}
+  .rail{padding-left:26px}
+}
+
+
+.btns .bl{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3);align-self:center;min-width:70px}
+.btn.scr{border-style:dashed;background:transparent}
+.btn.wf{color:var(--wf);border-color:var(--wf-rule);background:var(--wf-soft)}
+.btn.wf.pri{font-weight:600}
+.flag.prop{color:var(--warn);border-color:var(--warn-rule)}
+.flag.story{color:var(--accent);border:1px solid var(--accent-rule);background:var(--accent-soft)}
+.btns .none-note{font-size:12.4px;color:var(--ink-2);align-self:center}
+.dash td:first-child{white-space:normal}
+.stat.ext{color:var(--warn);border:1px solid var(--warn-rule);background:var(--warn-soft)}
+.tables td.what{font-size:12.8px}
+.qs{margin:8px 0 0;padding-left:20px;font-size:.9rem;color:var(--ink-2);max-width:72ch}
+.qs li+li{margin-top:6px}
+.trace{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:10.5px;color:var(--ink-2);letter-spacing:.02em}
+.stage-trace{margin:-4px 0 12px}
+td.msg{font-size:12.6px;min-width:30ch}
+td.nil{color:var(--ink-2);font-size:12.4px}
+.tables td.ids{white-space:normal;min-width:9ch}
+:root{--wf:#3F3A73;--wf-soft:#ECEAF6;--wf-rule:#CBC6E6;--warn:#8A5300;--warn-soft:#FBF0DC;--warn-rule:#E7CC9C}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--wf:#BDB6F0;--wf-soft:#211F36;--wf-rule:#3A3660;--warn:#E3B567;--warn-soft:#2E2412;--warn-rule:#5A4521}}
+:root[data-theme="dark"]{--wf:#BDB6F0;--wf-soft:#211F36;--wf-rule:#3A3660;--warn:#E3B567;--warn-soft:#2E2412;--warn-rule:#5A4521}
+.wrap{padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px))}
+body{margin:0}
+@media (max-width:520px){.stage-when{white-space:normal}}
+.btn.add{border-style:dashed}
+.btn .tag{font-family:"JetBrains Mono",ui-monospace,monospace;font-style:normal;font-size:9px;letter-spacing:.06em;text-transform:uppercase;color:var(--warn);margin-left:6px}
+.tables h3{font-family:"Source Sans 3",sans-serif;font-size:1rem;font-weight:600;margin:28px 0 8px}
+.model.prompt{white-space:pre-wrap;word-break:break-word;max-height:620px;overflow:auto;font-size:11.8px}
+.copy-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:12px 0 0}
+.copy-btn{font:600 13px "Source Sans 3",sans-serif;min-height:40px;padding:0 16px;border-radius:4px;border:1px solid var(--accent);background:var(--accent);color:var(--ground);cursor:pointer}
+.copy-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.copy-row span{font-size:12.6px;color:var(--ink-2)}
+.table-note{color:var(--ink-2)}
+td.st{white-space:normal;min-width:16ch}
+.stage-note a,.standfirst a,.table-note a,#prompt td a{color:var(--accent)}
+#prompt td code{white-space:nowrap}
+td.tt{min-width:26ch}
+
+</style>
+<div class="wrap">
+  <p class="eyebrow">Tinfoil Teapot · Orders · SHOP-142</p>
+  <h1>Request a refund for an order</h1>
+  <p class="standfirst">A customer asks for a refund on the order page (A1) and follows it there (A2). A support agent picks the oldest request from the list (B1) and approves or rejects it (B2). Over 200 EUR, the finance manager confirms it first (C1). The backend then pays it back (C2), and a refused payment returns to the agent (C3). See the <a href="#contract">contract</a>, the <a href="#coverage">coverage</a> and the <a href="#prompt">build prompt</a>. This is a sample for the StoryPilot demo: the shop is invented.</p>
+
+  <div class="facts">
+    <div class="fact"><div class="fact-n">3</div><div class="fact-l">Task sections</div></div>
+    <div class="fact"><div class="fact-n">7</div><div class="fact-l">Tasks, each with a title</div></div>
+    <div class="fact"><div class="fact-n">5</div><div class="fact-l">Titles from the story</div></div>
+    <div class="fact"><div class="fact-n">3</div><div class="fact-l">Roles</div></div>
+    <div class="fact"><div class="fact-n">5</div><div class="fact-l">Screens: 4 new · 1 extended</div></div>
+    <div class="fact"><div class="fact-n">4</div><div class="fact-l">Layers touched: Frontend · Backend · Workflow · Product</div></div>
+    <div class="fact"><div class="fact-n">10</div><div class="fact-l">Acceptance criteria traced</div></div>
+    <div class="fact"><div class="fact-n">5</div><div class="fact-l">Open questions</div></div>
+    <div class="fact"><div class="fact-n">9 days</div><div class="fact-l">Build and margin · 1 dev</div></div>
+    <div class="fact"><div class="fact-n">14 Jan 2027</div><div class="fact-l">Expected completion (likely) · from 04 Jan 2027</div></div>
+  </div>
+
+  <section class="tables" id="timeline" style="margin-top:8px">
+    <h2>Build: 9 working days, with margin to 13</h2>
+    <p class="stage-note">One developer running the build prompt in Claude Code.</p>
+    <div class="scroller"><table>
+      <thead><tr><th>Case</th><th>Work</th><th>Buffer (30%)</th><th>Total</th><th>Complete by</th></tr></thead>
+      <tbody><tr><td class="st">Best case</td><td>4.5 days</td><td>1.5</td><td><b>6 working days</b></td><td>11 Jan 2027</td></tr>
+      <tr><td class="st"><b>Likely</b></td><td>7 days</td><td>2</td><td><b>9 working days</b></td><td><b>14 Jan 2027</b></td></tr>
+      <tr><td class="st">Worst case</td><td>10 days</td><td>3</td><td><b>13 working days</b></td><td>20 Jan 2027</td></tr></tbody>
+    </table></div>
+    <p class="table-note">Development starts 04 Jan 2027. Dates count Monday to Friday; public holidays and leave are not counted.</p>
+  </section>
+
+  <nav class="toc" aria-label="Sections"><a href="#timeline"><span>TL</span>Timeline</a><a href="#a"><span>A</span>The customer asks</a><a href="#b"><span>B</span>Support decides</a><a href="#c"><span>C</span>Finance and payment</a><a href="#contract"><span>M</span>Data and contract</a><a href="#rules"><span>R</span>Rules</a><a href="#coverage"><span>C</span>Coverage</a><a href="#confirm"><span>?</span>To confirm</a><a href="#prompt"><span>P</span>Build prompt</a></nav>
+
+  <div class="legend" aria-label="Legend">
+    <span><span class="btn pri">Primary</span> moves the task on</span>
+    <span><span class="btn wf">System</span> done by the backend or the workflow</span>
+    <span><span class="flag story">in story</span> title taken from the story</span>
+    <span><span class="btn none">none</span> no action of that kind</span>
+  </div>
+
+  <section class="stage" id="a">
+    <div class="stage-head"><span class="stage-code">A</span><h2>The customer asks</h2><span class="stage-when">up to 30 days after delivery</span></div>
+    <p class="stage-note">The customer starts and follows a refund from the order page. No account area is added.</p>
+    <div class="rail">
+      <div class="step">
+        <span class="step-code">A1</span>
+        <p class="step-task">Request refund <span class="flag story">in story</span></p>
+        <div class="step-meta"><span class="role">Customer</span><span class="opens">opens <b>RefundForm</b> · <b>POST /refunds</b></span><span class="trace">AC 1, 2, 3</span></div>
+        <div class="btns"><span class="bl">UI</span><span class="btn pri">Submit request</span></div>
+        <div class="btns"><span class="bl">System</span><span class="btn wf pri">Refund requested</span></div>
+        <p class="step-next"><b>Next:</b> the request joins the agents’ list (B1), and the customer follows it (A2).</p>
+        <p class="step-next">Items to tick, a reason, a comment of up to 500 characters and up to 3 photos, which are required when the reason is Damaged.</p>
+      </div>
+      <div class="step">
+        <span class="step-code">A2</span>
+        <p class="step-task">Track the refund</p>
+        <div class="step-meta"><span class="role">Customer</span><span class="opens">opens <b>OrderPage</b> · <b>GET /orders/{id}</b></span><span class="trace">AC 9</span></div>
+        <div class="btns"><span class="bl">UI</span><span class="btn">Cancel request</span></div>
+        <div class="btns"><span class="bl">System</span><span class="btn wf">Cancelled</span></div>
+        <p class="step-next"><b>Next:</b> cancelling ends the refund; otherwise it follows the agent’s decision.</p>
+        <p class="step-next">Shows the status and, after a rejection, the agent’s note. Cancel request shows only while the status is “Refund requested”.</p>
+      </div>
+    </div>
+    <div class="aside"><h3>Model</h3><p>What this section reads and writes on the refund.</p><pre class="model">refund.items: [{ orderItemId: 'oi_1', quantity: 1 }],  // AC 2, required
+refund.reason: 'Damaged',                              // AC 2, required
+refund.comment: 'The lid is cracked.',                 // AC 2, up to 500 characters
+refund.photos: ['ph_71'],                              // AC 2, up to 3, required when Damaged</pre></div>
+  </section>
+
+  <section class="stage" id="b">
+    <div class="stage-head"><span class="stage-code">B</span><h2>Support decides</h2><span class="stage-when"></span></div>
+    <p class="stage-note">A support agent works through the open requests, oldest first.</p>
+    <div class="rail">
+      <div class="step">
+        <span class="step-code">B1</span>
+        <p class="step-task">Refund requests <span class="flag story">in story</span></p>
+        <div class="step-meta"><span class="role">Support agent</span><span class="opens">opens <b>RefundList</b> · <b>GET /refunds</b></span><span class="trace">AC 4</span></div>
+        <div class="btns"><span class="bl">UI</span><span class="btn none">none</span><span class="none-note">opening a row opens B2</span></div>
+        <p class="step-next"><b>Next:</b> the agent opens a request (B2).</p>
+        <p class="step-next">Order, customer, amount, reason and age.</p>
+      </div>
+      <div class="step">
+        <span class="step-code">B2</span>
+        <p class="step-task">Review refund request <span class="flag story">in story</span></p>
+        <div class="step-meta"><span class="role">Support agent</span><span class="opens">opens <b>RefundReview</b> · <b>POST /refunds/{id}/decision</b></span><span class="trace">AC 4, 5, 6, 10</span></div>
+        <div class="btns"><span class="bl">UI</span><span class="btn pri">Approve</span><span class="btn">Reject</span></div>
+        <div class="btns"><span class="bl">System</span><span class="btn wf">Rejected</span></div>
+        <p class="step-next"><b>Next:</b> Approve pays the refund (C2), or asks the finance manager first over 200 EUR (C1). Reject ends it.</p>
+        <p class="step-next">The request is read-only. Reject opens a required note, which the customer sees.</p>
+      </div>
+    </div>
+    <div class="aside"><h3>Model</h3><p>What this section reads and writes on the refund.</p><pre class="model">refund.decision: 'Approve',      // AC 5, Approve or Reject
+refund.decisionNote: null,       // AC 5, required on Reject
+refund.decidedBy: 'usr_31',      // set by the backend</pre></div>
+  </section>
+
+  <section class="stage" id="c">
+    <div class="stage-head"><span class="stage-code">C</span><h2>Finance and payment</h2><span class="stage-when"></span></div>
+    <p class="stage-note">Large refunds get a second pair of eyes, then the money goes back.</p>
+    <div class="rail">
+      <div class="step">
+        <span class="step-code">C1</span>
+        <p class="step-task">Confirm large refund <span class="flag story">in story</span></p>
+        <div class="step-meta"><span class="role">Finance manager</span><span class="opens">opens <b>RefundReview</b> · <b>POST /refunds/{id}/confirmation</b></span><span class="trace">AC 6</span></div>
+        <div class="btns"><span class="bl">UI</span><span class="btn pri">Confirm refund</span><span class="btn">Send back</span></div>
+        <p class="step-next"><b>Next:</b> Confirm refund pays it (C2). Send back returns it to the agent (B2).</p>
+        <p class="step-next">The review screen again, read-only.</p>
+      </div>
+      <div class="step">
+        <span class="step-code">C2</span>
+        <p class="step-task">Pay the refund</p>
+        <div class="step-meta"><span class="role">System</span><span class="opens">opens <b>PaymentClient</b></span><span class="trace">AC 7, 8</span></div>
+        <div class="btns"><span class="bl">UI</span><span class="btn none">none</span><span class="none-note">no screen</span></div>
+        <div class="btns"><span class="bl">System</span><span class="btn wf pri">Refunded</span><span class="btn wf">Refund failed</span></div>
+        <p class="step-next"><b>Next:</b> a refused payment opens Retry refund (C3).</p>
+        <p class="step-next">The refund’s id is the idempotency key, so a repeated call never pays twice.</p>
+      </div>
+      <div class="step">
+        <span class="step-code">C3</span>
+        <p class="step-task">Retry refund <span class="flag story">in story</span></p>
+        <div class="step-meta"><span class="role">Support agent</span><span class="opens">opens <b>RefundFailure</b> · <b>POST /refunds/{id}/retry</b></span><span class="trace">AC 8</span></div>
+        <div class="btns"><span class="bl">UI</span><span class="btn pri">Retry</span></div>
+        <p class="step-next"><b>Next:</b> the payment runs again (C2).</p>
+        <p class="step-next">Shows the provider’s reason.</p>
+      </div>
+    </div>
+    <div class="aside"><h3>Model</h3><p>What this section reads and writes on the refund.</p><pre class="model">refund.confirmation: { confirmed: true, by: 'usr_07' },  // AC 6, over 200 EUR only
+refund.payment: { providerRef: 're_19', failedReason: null }, // AC 7 and 8, set by the backend</pre></div>
+  </section>
+
+  <section class="tables" id="contract" style="margin-top:48px">
+    <h2>Data and contract</h2>
+    <p class="stage-note">One refund record per request. Every endpoint name is proposed: see question 3.</p>
+    <h3>Endpoints</h3>
+    <div class="scroller"><table>
+      <thead><tr><th>Endpoint</th><th>Called by</th><th>On</th><th>Returns</th></tr></thead>
+      <tbody><tr><td class="st"><code>POST /refunds</code></td><td>A1</td><td>Submit request</td><td>The refund</td></tr>
+      <tr><td class="st"><code>GET /refunds</code></td><td>B1</td><td>Opening the list</td><td>Open requests, oldest first</td></tr>
+      <tr><td class="st"><code>POST /refunds/{id}/decision</code></td><td>B2</td><td>Approve, Reject</td><td>The refund</td></tr>
+      <tr><td class="st"><code>POST /refunds/{id}/confirmation</code></td><td>C1</td><td>Confirm refund, Send back</td><td>The refund</td></tr>
+      <tr><td class="st"><code>POST /refunds/{id}/retry</code></td><td>C3</td><td>Retry</td><td>The refund</td></tr>
+      <tr><td class="st"><code>POST /refunds/{id}/cancel</code></td><td>A2</td><td>Cancel request</td><td>The refund</td></tr></tbody>
+    </table></div>
+    <h3>Statuses</h3>
+    <div class="scroller"><table>
+      <thead><tr><th>Status</th><th>On</th><th>Set on</th></tr></thead>
+      <tbody><tr><td class="st">Refund requested</td><td>Refund</td><td>A1 · Submit request</td></tr>
+      <tr><td class="st">Cancelled</td><td>Refund</td><td>A2 · Cancel request</td></tr>
+      <tr><td class="st">Rejected</td><td>Refund</td><td>B2 · Reject</td></tr>
+      <tr><td class="st">Refunded</td><td>Refund</td><td>C2 · paid</td></tr>
+      <tr><td class="st">Refund failed</td><td>Refund</td><td>C2 · refused</td></tr></tbody>
+    </table></div>
+    <h3>Emails</h3>
+    <div class="scroller"><table>
+      <thead><tr><th>Trigger</th><th>To</th><th>Text</th></tr></thead>
+      <tbody><tr><td class="st">A1 · Submit request</td><td>Customer</td><td>“We received your refund request”</td></tr></tbody>
+    </table></div>
+  </section>
+
+  <section class="tables" id="rules" style="margin-top:48px">
+    <h2>Rules the screens and the backend enforce</h2>
+    <div class="scroller"><table>
+      <thead><tr><th>Rule</th><th>Source</th><th>Tasks</th></tr></thead>
+      <tbody><tr><td class="st">A refund can be requested for 30 days after delivery</td><td>AC 1</td><td>A1</td></tr>
+      <tr><td class="st">Photos are required when the reason is Damaged, 3 at most</td><td>AC 2</td><td>A1</td></tr>
+      <tr><td class="st">A rejection needs a note</td><td>AC 5</td><td>B2</td></tr>
+      <tr><td class="st">Over 200 EUR, the finance manager confirms</td><td>AC 6</td><td>B2, C1</td></tr>
+      <tr><td class="st">A request can be cancelled only while “Refund requested”</td><td>AC 9</td><td>A2</td></tr>
+      <tr><td class="st">A payment is never made twice</td><td>Proposed</td><td>C2, C3</td></tr></tbody>
+    </table></div>
+  </section>
+
+  <section class="tables" id="coverage" style="margin-top:48px">
+    <h2>Requirement coverage</h2>
+    <p class="stage-note">All 10 acceptance criteria map to a task.</p>
+    <div class="scroller"><table>
+      <thead><tr><th>Criterion</th><th>Tasks</th></tr></thead>
+      <tbody><tr><td class="st">AC 1</td><td>A1</td></tr>
+      <tr><td class="st">AC 2</td><td>A1</td></tr>
+      <tr><td class="st">AC 3</td><td>A1</td></tr>
+      <tr><td class="st">AC 4</td><td>B1, B2</td></tr>
+      <tr><td class="st">AC 5</td><td>B2</td></tr>
+      <tr><td class="st">AC 6</td><td>B2, C1</td></tr>
+      <tr><td class="st">AC 7</td><td>C2</td></tr>
+      <tr><td class="st">AC 8</td><td>C2, C3</td></tr>
+      <tr><td class="st">AC 9</td><td>A2</td></tr>
+      <tr><td class="st">AC 10</td><td>B2</td></tr></tbody>
+    </table></div>
+  </section>
+
+  <section class="tables" id="screens">
+    <div class="aside" id="confirm">
+      <h3>To confirm</h3>
+      <ol class="qs">
+        <li>Can a customer ask for part of a quantity, such as one of three cups? AC 2 says “items to tick”. The map allows a quantity for now. Ask: Product.</li>
+        <li>Is 200 EUR the refund’s amount or the order’s? AC 6 says “an approved refund over 200 EUR”, so the map uses the refund’s amount. Ask: Product.</li>
+        <li>Are the proposed endpoint names acceptable, or does an orders API already cover them? Ask: Backend.</li>
+        <li>How many times may Retry fail before somebody is told? The story sets no limit. Ask: Workflow, Product.</li>
+        <li>What does the customer see while the finance manager decides? The story names no status for it, so the map keeps “Refund requested”. Ask: Product, Design.</li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="tables" id="prompt" style="margin-top:48px">
+    <h2>Build prompt</h2>
+    <p class="stage-note">One build prompt for the whole story: 7 tasks, 4 new screens, sections A to C.</p>
+    <h3 id="prompt-m1">The whole story: sections A to C</h3>
+    <pre class="model prompt" id="buildPrompt1">Build the whole story SHOP-142, Request a refund for an order, from its task plan map and its models doc.
+
+Read these first, completely:
+1. The models doc (.storypilot/shop-142/models-doc.md). It is binding: every field, rule and endpoint name comes from it.
+2. The task plan map (.storypilot/shop-142/task-map.html): who does what, in which order, and the exact button labels.
+3. .storypilot/shop-142/PROGRESS.md when it exists: continue from the first item that is not complete.
+
+Rules:
+- Follow this repository's own conventions (its CLAUDE.md, its tests, its folder layout). Reuse what is there before adding anything.
+- Every label, title and status is copied word for word from the map. Never invent one.
+- Names marked (proposed) are used as they are and listed in PROGRESS.md as still to confirm.
+- When the map and the models doc differ, the models doc wins; write the difference under "Differences from the models doc" in PROGRESS.md.
+- Do not commit, push or install packages without asking.
+
+Build in this order, and write "## Section &lt;letter&gt; complete" in PROGRESS.md after each one:
+A. The customer asks: A1 Request refund, A2 Track the refund.
+B. Support decides: B1 Refund requests, B2 Review refund request.
+C. Finance and payment: C1 Confirm large refund, C2 Pay the refund, C3 Retry refund.
+
+For each task: the screen, its validation, its endpoint, its status changes, and tests for the rules in the map's Rules table.
+
+Finish by running the project's checks (type check, lint, tests, build), then report what was built, what was tested and what is still open. Say plainly what failed or was skipped.</pre>
+    <div class="copy-row"><button type="button" class="copy-btn" data-target="buildPrompt1">Copy the build prompt</button><span>265 words</span></div>
+  </section>
+
+  <div class="fine"><b>Sources.</b> docs/examples/refund-request/story.md, an invented story. Titles flagged “in story”, button labels and statuses were checked against it word for word.</div>
+</div>
+<script>
+(function () {
+  document.querySelectorAll('.copy-btn[data-target]').forEach(function (b) {
+    var p = document.getElementById(b.getAttribute('data-target')), label = b.textContent;
+    if (!p) return;
+    function done(m) { b.textContent = m; setTimeout(function () { b.textContent = label; }, 1800); }
+    function select() {
+      var r = document.createRange(); r.selectNodeContents(p);
+      var s = window.getSelection(); s.removeAllRanges(); s.addRange(r);
+      try { document.execCommand('copy') ? done('Copied') : done('Selected: press Ctrl+C'); } catch (e) { done('Selected: press Ctrl+C'); }
+    }
+    b.addEventListener('click', function () {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(p.textContent).then(function () { done('Copied'); }, select);
+      } else { select(); }
+    });
+  });
+})();
+</script>

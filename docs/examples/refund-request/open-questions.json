@@ -1,0 +1,106 @@
+{
+  "version": 1,
+  "key": "SHOP-142",
+  "slug": "shop-142",
+  "title": "Request a refund for an order",
+  "gatheredOn": "2026-12-22T13:28:09.434Z",
+  "sources": {
+    "map": {
+      "url": "/files/shop-142/task-map.html#confirm",
+      "count": 5
+    },
+    "doc": {
+      "url": "/files/shop-142/models-doc.md",
+      "count": 4
+    }
+  },
+  "questions": [
+    {
+      "id": "Q1",
+      "from": "map",
+      "text": "Can a customer ask for part of a quantity, such as one of three cups? AC 2 says “items to tick”. The map allows a quantity for now. Ask: Product.",
+      "askOf": [
+        "Product"
+      ],
+      "blocking": false
+    },
+    {
+      "id": "Q2",
+      "from": "map",
+      "text": "Is 200 EUR the refund’s amount or the order’s? AC 6 says “an approved refund over 200 EUR”, so the map uses the refund’s amount. Ask: Product.",
+      "askOf": [
+        "Product"
+      ],
+      "blocking": true
+    },
+    {
+      "id": "Q3",
+      "from": "map",
+      "text": "Are the proposed endpoint names acceptable, or does an orders API already cover them? Ask: Backend.",
+      "askOf": [
+        "Backend"
+      ],
+      "blocking": false
+    },
+    {
+      "id": "Q4",
+      "from": "map",
+      "text": "How many times may Retry fail before somebody is told? The story sets no limit. Ask: Workflow, Product.",
+      "askOf": [
+        "Product",
+        "Workflow"
+      ],
+      "blocking": false
+    },
+    {
+      "id": "Q5",
+      "from": "map",
+      "text": "What does the customer see while the finance manager decides? The story names no status for it, so the map keeps “Refund requested”. Ask: Product, Design.",
+      "askOf": [
+        "Product",
+        "Design"
+      ],
+      "blocking": false
+    },
+    {
+      "id": "PRD1",
+      "from": "doc",
+      "text": "Can a customer ask for part of a quantity, such as one of three cups? The form allows it for now (question 1).",
+      "askOf": [
+        "Product"
+      ],
+      "blocking": false,
+      "mapRef": 1
+    },
+    {
+      "id": "PRD2",
+      "from": "doc",
+      "text": "Should a cancelled request be possible to send again? Yes for now, while the 30 days last.",
+      "askOf": [
+        "Product"
+      ],
+      "blocking": false,
+      "mapRef": null
+    },
+    {
+      "id": "BE1",
+      "from": "doc",
+      "text": "Confirm the endpoint names marked *(proposed)* (question 3).",
+      "askOf": [
+        "Backend"
+      ],
+      "blocking": false,
+      "mapRef": 3
+    },
+    {
+      "id": "WF1",
+      "from": "doc",
+      "text": "After how many failed payments should somebody be told? The story sets no limit (question 4).",
+      "askOf": [
+        "Workflow"
+      ],
+      "blocking": false,
+      "mapRef": 4
+    }
+  ]
+}

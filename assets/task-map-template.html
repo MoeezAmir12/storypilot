@@ -1,0 +1,464 @@
+<title>{{STORY KEY}} {{Story title}}: Task Map</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600&family=Source+Sans+3:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+
+:root{
+  --ground:#FAFAF8;
+  --surface:#FFFFFF;
+  --surface-2:#F0F2EE;
+  --ink:#15181A;
+  --ink-2:#525A5E;
+  --ink-3:#757D80;
+  --rule:#E1E4DF;
+  --rule-strong:#C8CDC5;
+  --accent:#1F5C3D;
+  --accent-soft:#E3EFE8;
+  --accent-rule:#BCD7C7;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --ground:#101211;
+    --surface:#181B1A;
+    --surface-2:#1F2422;
+    --ink:#E9EDEA;
+    --ink-2:#A6AFAA;
+    --ink-3:#88918C;
+    --rule:#272D2A;
+    --rule-strong:#38403C;
+    --accent:#5FBE8C;
+    --accent-soft:#16291F;
+    --accent-rule:#26402F;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --ground:#101211;
+  --surface:#181B1A;
+  --surface-2:#1F2422;
+  --ink:#E9EDEA;
+  --ink-2:#A6AFAA;
+  --ink-3:#88918C;
+  --rule:#272D2A;
+  --rule-strong:#38403C;
+  --accent:#5FBE8C;
+  --accent-soft:#16291F;
+  --accent-rule:#26402F;
+}
+
+*{box-sizing:border-box}
+body{
+  background:var(--ground);color:var(--ink);
+  font-family:"Source Sans 3",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:900px;margin:0 auto;padding-block:40px 72px;padding-left:20px;padding-right:20px}
+
+.eyebrow{
+  font-family:"JetBrains Mono",ui-monospace,monospace;
+  font-size:11px;letter-spacing:.13em;text-transform:uppercase;color:var(--accent);margin:0 0 12px;
+}
+h1{
+  font-family:Newsreader,Georgia,serif;font-weight:600;
+  font-size:clamp(1.9rem,4.5vw,2.7rem);line-height:1.08;letter-spacing:-.01em;
+  margin:0 0 12px;text-wrap:balance;
+}
+.standfirst{margin:0 0 30px;max-width:62ch;color:var(--ink-2);font-size:1.03rem}
+
+.facts{display:flex;flex-wrap:wrap;gap:1px;background:var(--rule);
+  border:1px solid var(--rule);border-radius:6px;overflow:hidden;margin-bottom:22px}
+.fact{flex:1 1 140px;background:var(--surface);padding:13px 15px}
+.fact-n{font-family:Newsreader,Georgia,serif;font-size:1.55rem;font-weight:600;line-height:1;font-variant-numeric:tabular-nums}
+.fact-l{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:9.5px;
+  letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);margin-top:6px}
+
+.toc{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}
+.toc a{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--ink);text-decoration:none;
+  background:var(--surface);border:1px solid var(--rule);border-radius:4px;padding:4px 10px}
+.toc a:hover{border-color:var(--accent-rule);background:var(--accent-soft)}
+.toc a span{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:11px;font-weight:500;color:var(--accent)}
+.legend{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;font-size:13px;color:var(--ink-3);margin:0 0 38px}
+.legend span{display:inline-flex;align-items:center;gap:7px}
+
+.stage{margin-top:42px}
+.stage-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:10px 14px;margin-bottom:6px}
+.stage-code{
+  font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.78rem;font-weight:500;
+  color:var(--accent);border:1px solid var(--accent-rule);background:var(--accent-soft);
+  border-radius:4px;padding:2px 9px;
+}
+h2{font-family:Newsreader,Georgia,serif;font-weight:600;font-size:1.36rem;line-height:1.25;margin:0;letter-spacing:-.005em;text-wrap:balance}
+.stage-when{
+  font-family:"JetBrains Mono",ui-monospace,monospace;font-size:11.5px;color:var(--ink-3);
+  margin-left:auto;white-space:nowrap;
+}
+.stage-note{margin:0 0 20px;color:var(--ink-2);font-size:.95rem;max-width:64ch}
+
+/* ---- the rail ---- */
+.rail{position:relative;padding-left:30px}
+.rail::before{
+  content:"";position:absolute;left:8px;top:8px;bottom:8px;width:2px;
+  background:var(--rule-strong);border-radius:1px;
+}
+.step{position:relative;padding:0 0 22px}
+.step:last-child{padding-bottom:0}
+.step::before{
+  content:"";position:absolute;left:-26px;top:9px;width:10px;height:10px;border-radius:50%;
+  background:var(--surface);border:2px solid var(--accent);
+}
+.step-code{
+  font-family:"JetBrains Mono",ui-monospace,monospace;font-size:10.5px;font-weight:500;
+  letter-spacing:.06em;color:var(--ink-3);display:block;margin-bottom:3px;
+}
+.step-task{
+  font-family:"JetBrains Mono",ui-monospace,monospace;font-size:13.5px;color:var(--ink);
+  margin:0 0 7px;line-height:1.5;overflow-wrap:anywhere;
+}
+.step-meta{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.role{
+  font-family:"JetBrains Mono",ui-monospace,monospace;font-size:10.5px;letter-spacing:.05em;
+  text-transform:uppercase;color:var(--ink-2);background:var(--surface-2);
+  border:1px solid var(--rule);border-radius:3px;padding:2px 8px;
+}
+.opens{font-size:12.8px;color:var(--ink-3);display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}
+.opens b{
+  font-family:"JetBrains Mono",ui-monospace,monospace;font-size:12px;font-weight:500;
+  color:var(--accent);overflow-wrap:anywhere;
+}
+
+/* ---- action bar chips ---- */
+.btns{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+.btn{
+  font-size:12.2px;font-weight:500;line-height:1.5;color:var(--ink-2);
+  border:1px solid var(--rule-strong);background:var(--surface);border-radius:4px;padding:1px 9px;
+}
+.btn.pri{color:var(--accent);border-color:var(--accent-rule);background:var(--accent-soft)}
+.btn i{
+  font-style:normal;font-family:"JetBrains Mono",ui-monospace,monospace;font-size:9.5px;
+  letter-spacing:.05em;text-transform:uppercase;color:var(--ink-3);margin-left:5px;
+}
+.btn.none{border-style:dashed;color:var(--ink-3);background:transparent}
+
+.aside{
+  border:1px solid var(--rule);border-left:3px solid var(--accent);background:var(--surface);
+  padding:14px 17px;border-radius:0 6px 6px 0;margin:20px 0 0;
+}
+.aside h3{font-family:"Source Sans 3",sans-serif;font-size:.9rem;font-weight:600;margin:0 0 6px}
+.aside p{margin:0;font-size:.9rem;color:var(--ink-2);max-width:66ch}
+.aside p+p{margin-top:8px}
+code{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.85em;background:var(--surface-2);
+  border:1px solid var(--rule);border-radius:3px;padding:.06em .34em;color:var(--ink);overflow-wrap:anywhere}
+
+.tables{margin-top:48px}
+.tables h2{margin-bottom:6px}
+.tables .scroller{overflow-x:auto;border:1px solid var(--rule);border-radius:6px;background:var(--surface);margin-bottom:10px}
+.tables table{border-collapse:collapse;width:100%;font-size:13.4px;min-width:560px}
+.tables thead th{text-align:left;font-family:"JetBrains Mono",ui-monospace,monospace;font-size:9.5px;
+  font-weight:500;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-3);
+  padding:10px 14px;background:var(--surface-2);border-bottom:1px solid var(--rule-strong)}
+.tables tbody td{padding:9px 14px;border-bottom:1px solid var(--rule);color:var(--ink-2);vertical-align:top}
+.tables tbody tr:last-child td{border-bottom:0}
+.tables td.cmp{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:12px;color:var(--ink)}
+.tables td.mono{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:11.5px;color:var(--ink)}
+.flag{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:9.5px;letter-spacing:.06em;
+  text-transform:uppercase;color:var(--ink-3);border:1px dashed var(--rule-strong);border-radius:3px;padding:0 6px;margin-left:6px;white-space:nowrap}
+.table-note{font-size:12.6px;color:var(--ink-3);margin:0 0 30px;max-width:70ch}
+
+.stat{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:9.5px;letter-spacing:.07em;text-transform:uppercase;
+  border-radius:3px;padding:1px 7px;white-space:nowrap}
+.stat.ok{color:var(--accent);background:var(--accent-soft);border:1px solid var(--accent-rule)}
+.stat.wait{color:var(--ink-3);border:1px dashed var(--rule-strong)}
+.step.pending::before{border-color:var(--rule-strong);border-style:dashed}
+.step.pending .step-task{color:var(--ink-2)}
+.aside ul{margin:6px 0 0;padding-left:18px;font-size:.9rem;color:var(--ink-2);max-width:66ch}
+.aside li+li{margin-top:3px}
+.fine{margin-top:40px;padding-top:18px;border-top:1px solid var(--rule);
+  font-size:12.4px;color:var(--ink-3);line-height:1.6}
+.fine b{color:var(--ink-2);font-weight:500}
+pre.model{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:12px;line-height:1.55;background:var(--surface-2);border:1px solid var(--rule);border-radius:4px;padding:10px 12px;margin:8px 0 0;overflow-x:auto;color:var(--ink);white-space:pre}
+.step-next{margin:9px 0 0;font-size:12.8px;color:var(--ink-2);max-width:62ch}
+.step-next b{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:12px;font-weight:500;color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@media (max-width:520px){
+  .stage-when{margin-left:0;width:100%}
+  .rail{padding-left:26px}
+}
+
+
+.btns .bl{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3);align-self:center;min-width:70px}
+.btn.scr{border-style:dashed;background:transparent}
+.btn.wf{color:var(--wf);border-color:var(--wf-rule);background:var(--wf-soft)}
+.btn.wf.pri{font-weight:600}
+.flag.prop{color:var(--warn);border-color:var(--warn-rule)}
+.flag.story{color:var(--accent);border:1px solid var(--accent-rule);background:var(--accent-soft)}
+.btns .none-note{font-size:12.4px;color:var(--ink-2);align-self:center}
+.dash td:first-child{white-space:normal}
+.stat.ext{color:var(--warn);border:1px solid var(--warn-rule);background:var(--warn-soft)}
+.tables td.what{font-size:12.8px}
+.qs{margin:8px 0 0;padding-left:20px;font-size:.9rem;color:var(--ink-2);max-width:72ch}
+.qs li+li{margin-top:6px}
+.trace{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:10.5px;color:var(--ink-2);letter-spacing:.02em}
+.stage-trace{margin:-4px 0 12px}
+td.msg{font-size:12.6px;min-width:30ch}
+td.nil{color:var(--ink-2);font-size:12.4px}
+.tables td.ids{white-space:normal;min-width:9ch}
+:root{--wf:#3F3A73;--wf-soft:#ECEAF6;--wf-rule:#CBC6E6;--warn:#8A5300;--warn-soft:#FBF0DC;--warn-rule:#E7CC9C}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--wf:#BDB6F0;--wf-soft:#211F36;--wf-rule:#3A3660;--warn:#E3B567;--warn-soft:#2E2412;--warn-rule:#5A4521}}
+:root[data-theme="dark"]{--wf:#BDB6F0;--wf-soft:#211F36;--wf-rule:#3A3660;--warn:#E3B567;--warn-soft:#2E2412;--warn-rule:#5A4521}
+.wrap{padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px))}
+body{margin:0}
+@media (max-width:520px){.stage-when{white-space:normal}}
+.btn.add{border-style:dashed}
+.btn .tag{font-family:"JetBrains Mono",ui-monospace,monospace;font-style:normal;font-size:9px;letter-spacing:.06em;text-transform:uppercase;color:var(--warn);margin-left:6px}
+.tables h3{font-family:"Source Sans 3",sans-serif;font-size:1rem;font-weight:600;margin:28px 0 8px}
+.model.prompt{white-space:pre-wrap;word-break:break-word;max-height:620px;overflow:auto;font-size:11.8px}
+.copy-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:12px 0 0}
+.copy-btn{font:600 13px "Source Sans 3",sans-serif;min-height:40px;padding:0 16px;border-radius:4px;border:1px solid var(--accent);background:var(--accent);color:var(--ground);cursor:pointer}
+.copy-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.copy-row span{font-size:12.6px;color:var(--ink-2)}
+.table-note{color:var(--ink-2)}
+td.st{white-space:normal;min-width:16ch}
+.stage-note a,.standfirst a,.table-note a,#prompt td a{color:var(--accent)}
+#prompt td code{white-space:nowrap}
+td.tt{min-width:26ch}
+
+</style>
+
+<!--
+  StoryPilot task-map template. Everything above this comment (fonts and the <style> block) is the map's stylesheet:
+  keep it. Everything below is the section skeleton. Replace every SLOT comment and every {{…}} with the story's
+  content, repeat the marked blocks as often as the story needs, and delete blocks the story does not have (for
+  example the entry-points section). Keep the class names and ids: scripts/verify-map.cjs, verify-models-doc.cjs,
+  open-questions.cjs and task-map-parser.cjs read them.
+-->
+<div class="wrap">
+  <p class="eyebrow">{{PROJECT}} · {{AREA or Jira project}} · {{STORY KEY}}</p>
+  <h1>{{STORY TITLE, verbatim from the story}}</h1>
+  <p class="standfirst">
+    <!-- SLOT: 3–5 sentences. Every task in the story, in the order it reaches someone: the task, the role it lands on,
+    the screen or service it touches, and the action that moves it on. Link #contract, #coverage and #prompt. -->
+  </p>
+
+  <div class="facts">
+    <!-- SLOT: one .fact per headline number. Keep these, with the story's numbers. -->
+    <div class="fact"><div class="fact-n">{{n}}</div><div class="fact-l">Task sections</div></div>
+    <div class="fact"><div class="fact-n">{{n}}</div><div class="fact-l">Tasks, each with a title</div></div>
+    <div class="fact"><div class="fact-n">{{n}}</div><div class="fact-l">Titles from the story</div></div>
+    <div class="fact"><div class="fact-n">{{n}}</div><div class="fact-l">Roles</div></div>
+    <div class="fact"><div class="fact-n">{{n}}</div><div class="fact-l">Components: {{new}} new · {{reused}} reused · {{extended}} extended</div></div>
+    <div class="fact"><div class="fact-n">{{n}}</div><div class="fact-l">Layers touched: {{e.g. Frontend · Backend · Integrations}}</div></div>
+    <div class="fact"><div class="fact-n">{{n}}</div><div class="fact-l">Acceptance criteria traced{{ · mockup screens}}</div></div>
+    <div class="fact"><div class="fact-n">{{n}}</div><div class="fact-l">Open questions</div></div>
+    <div class="fact"><div class="fact-n">{{estimate}}</div><div class="fact-l">Build and margin · {{devs}} dev</div></div>
+    <div class="fact"><div class="fact-n">{{likely date, DD MMM YYYY}}</div><div class="fact-l">Expected completion (likely) · from {{start date}}</div></div>
+  </div>
+
+  <section class="stage" id="timeline" style="margin-top:8px">
+    <div class="stage-head"><span class="stage-code">TL</span><h2>Build: {{estimate}}, with margin to {{margin}}</h2></div>
+    <p class="stage-note"><!-- SLOT: who builds it (one developer running the build prompt in Claude Code, unless the story names a team); the likely case against the plan; the expected completion date. --></p>
+    <div class="tables" style="margin-top:6px"><div class="scroller"><table>
+      <thead><tr><th>Build</th><th>Margin</th><th>Team</th><th>How it is built</th><th>Starts</th><th>Expected completion</th></tr></thead>
+      <tbody><tr><td class="mono"><b>{{estimate}}</b></td><td class="mono">up to {{margin}}</td><td>{{team}}</td><td>{{how: one build prompt for the whole story}}</td><td class="mono">{{start date}}</td><td class="mono"><b>{{likely date}}</b></td></tr></tbody>
+    </table></div></div>
+    <div class="tables" style="margin-top:14px"><div class="scroller"><table>
+      <thead><tr><th>Analysis</th><th>Work</th><th>Buffer (30%)</th><th>Total</th><th>Complete by</th><th>Against the plan</th></tr></thead>
+      <tbody>
+        <tr><td>Best case</td><td class="mono">{{d}} working days</td><td class="mono">{{b}}</td><td class="mono"><b>{{t}} working days</b></td><td class="mono">{{best date}}</td><td>{{verdict}}</td></tr>
+        <tr><td><b>Likely</b></td><td class="mono">{{d}} working days</td><td class="mono">{{b}}</td><td class="mono"><b>{{t}} working days</b></td><td class="mono"><b>{{likely date}}</b></td><td>{{verdict}}</td></tr>
+        <tr><td>Worst case</td><td class="mono">{{d}} working days</td><td class="mono">{{b}}</td><td class="mono"><b>{{t}} working days</b></td><td class="mono">{{worst date}}</td><td>{{verdict; say plainly if it runs past the margin}}</td></tr>
+      </tbody>
+    </table></div></div>
+    <p class="table-note">Dates from scripts/estimate-dates.cjs: development starts {{start date}}, the next working day after these artifacts were published, and counts Monday to Friday. Public holidays and leave are not counted, and the dates move if development starts later.</p>
+    <div class="aside"><h3>How it is estimated</h3><p><!-- SLOT: pieces of work = tasks + non-task work (setup, shared changes, tests), each sized against config estimate.taskDays (an average task, default half a working day for one developer with Claude Code), plus a 30% buffer. Name the reference story when config estimate.reference gives one. --></p></div>
+  </section>
+
+  <nav class="toc" aria-label="Sections">
+    <a href="#timeline"><span>TL</span>Timeline</a>
+    <!-- SLOT: one link per task section, in order --><a href="#{{x}}"><span>{{X}}</span>{{Section name}}</a>
+    <a href="#contract"><span>M</span>Data and contract</a>
+    <a href="#titles"><span>T</span>Task register</a>
+    <a href="#rules"><span>R</span>Rules</a>
+    <a href="#coverage"><span>C</span>Coverage</a>
+    <a href="#reuse"><span>E</span>Existing code</a>
+    <a href="#screens"><span>·</span>Screens and roles</a>
+    <a href="#confirm"><span>?</span>To confirm</a>
+    <a href="#prompt"><span>P</span>Build prompt</a>
+  </nav>
+
+  <div class="legend" aria-label="Legend">
+    <span><span class="btn pri">Primary</span> moves the task on</span>
+    <span><span class="btn">Secondary</span> saves or opens a tool</span>
+    <span><span class="btn wf">System</span> done by the backend, a workflow engine or another service</span>
+    <span><span class="btn scr">On screen</span> switches the view on the same task</span>
+    <span><span class="btn"><i>ROLE</i></span> shown to that role only</span>
+    <span><span class="btn add">Save<i class="tag">added</i></span> not in the story for that task; see the questions</span>
+    <span><span class="flag story">in story</span> title taken from the story; the others follow the project's naming</span>
+    <span><span class="btn none">none</span> no action of that kind on the task</span>
+  </div>
+
+  <!-- ===== Entry points: only when the story has a page, menu, API or schedule that starts its tasks. Delete otherwise. ===== -->
+  <section class="stage" id="a">
+    <div class="stage-head"><span class="stage-code">A</span><h2>{{Entry point name}}</h2></div>
+    <p class="stage-note"><!-- SLOT: what the page or trigger is and who uses it; it is not a task itself. --></p><p class="stage-trace"><span class="trace">AC {{…}} · S{{…}}</span></p>
+    <div class="tables dash" style="margin-top:0"><div class="scroller"><table>
+      <thead><tr><th>Entry button</th><th>Shown to · criterion</th><th>Starts the task</th><th>Built in</th></tr></thead>
+      <tbody><tr><td><span class="btn">{{label, verbatim}}</span></td><td>{{role}} · {{AC n}}</td><td class="mono">{{ID Title}}</td><td class="mono">{{build step n of the prompt}}</td></tr></tbody>
+    </table></div></div>
+  </section>
+
+  <!-- ===== One section per story stage, in the order tasks reach people. Repeat this block. ===== -->
+  <section class="stage" id="{{x}}">
+    <div class="stage-head"><span class="stage-code">{{X}}</span><h2>{{Section name}}</h2><span class="stage-when">{{timer or date, if the story gives one}}</span></div>
+    <p class="stage-note"><!-- SLOT: one or two sentences: what happens in this section. --></p>
+    <div class="rail">
+      <!-- Repeat one .step per task. -->
+      <div class="step">
+        <span class="step-code">{{X1}}</span>
+        <p class="step-task">{{Task title}} <span class="flag story">in story</span><!-- or no flag --></p>
+        <div class="step-meta"><span class="role">{{Role}}</span><span class="opens">opens <b>{{Screen or component}}</b> · <b>{{Service or endpoint}}</b></span><span class="trace">AC {{…}} · S{{…}}</span></div>
+        <!-- UI row, always. When empty: <span class="btn none">none</span><span class="none-note">{{short reason}}</span> -->
+        <div class="btns"><span class="bl">UI</span><span class="btn">Save</span><span class="btn pri">{{label, verbatim}}</span></div>
+        <!-- On screen row, only when an action only opens fields on the same task. -->
+        <div class="btns"><span class="bl">On screen</span><span class="btn scr">{{label}}</span></div>
+        <p class="step-next"><b>System:</b> {{what the backend, workflow or integration does after the primary action, and which task it starts}}</p>
+        <!-- System row, when the backend or a workflow engine acts. The action that moves the task on gets .pri. Role-only actions get <i>ROLE</i>. -->
+        <div class="btns"><span class="bl">System</span><span class="btn wf pri">{{label, verbatim}}</span><span class="btn wf">{{label}}</span></div>
+        <p class="step-next">{{the fields, read-only parts and rules the screen shows}}</p>
+      </div>
+    </div>
+    <div class="aside"><h3>{{A note the section needs}}</h3><p><!-- SLOT, optional --></p></div>
+    <div class="aside"><h3>Model</h3><p><!-- SLOT: what this section's screens and services read and write. --></p><pre class="model">{{entity}}.{{section}}: {
+  {{field}}: {{example}},               // {{AC n / field id n}}, {{required / set by the backend / prefilled …}}
+}</pre></div>
+  </section>
+
+  <!-- ===== The contract ===== -->
+  <section class="tables" id="contract" style="margin-top:48px">
+    <h2>Data and contract</h2>
+    <p class="stage-note"><!-- SLOT: the records the story creates or changes, who writes each part, and the endpoints between the layers. Every name the story does not give is proposed and listed under To confirm. --></p>
+    <pre class="model">// {{entity}}: one record per {{what}}
+{
+  {{key}}: {{example}},                 // {{who writes it, when}}
+  {{section}}: { ... }
+}</pre>
+    <h3>Top-level fields</h3>
+    <div class="scroller"><table>
+      <thead><tr><th>Field</th><th>Written by</th><th>When</th><th>Used for</th></tr></thead>
+      <tbody><tr><td class="mono">{{key}}</td><td>{{Frontend / Backend / Integration}}</td><td class="st">{{when}}</td><td class="what">{{use}}</td></tr></tbody>
+    </table></div>
+    <h3>Endpoints</h3>
+    <div class="scroller"><table>
+      <thead><tr><th>Endpoint</th><th>Called by</th><th>On</th><th>Returns</th></tr></thead>
+      <tbody><tr><td class="mono">{{METHOD /path}}</td><td>{{task IDs}}</td><td class="st">{{the action}}</td><td class="what">{{what it returns; "exists" or "new"}}</td></tr></tbody>
+    </table></div>
+    <h3>Statuses</h3>
+    <div class="scroller"><table>
+      <thead><tr><th>Status</th><th>On</th><th>Set on (task · action)</th></tr></thead>
+      <tbody><tr><td class="st">{{status, verbatim}}</td><td>{{record}}</td><td class="mono">{{ID · action}}</td></tr></tbody>
+    </table></div>
+    <h3>Jobs, timers and alerts</h3>
+    <div class="scroller"><table>
+      <thead><tr><th>When</th><th>What</th><th>Counted from</th></tr></thead>
+      <tbody><tr><td class="st">{{when}}</td><td class="what">{{what}}</td><td>{{from}}</td></tr></tbody>
+    </table></div>
+    <h3>Emails, messages and notices</h3>
+    <div class="scroller"><table>
+      <thead><tr><th>Trigger</th><th>To</th><th>Text</th></tr></thead>
+      <tbody><tr><td class="st">{{trigger}}</td><td>{{to}}</td><td class="msg">&ldquo;{{text, verbatim}}&rdquo;</td></tr></tbody>
+    </table></div>
+  </section>
+
+  <section class="tables" id="titles" style="margin-top:48px">
+    <h2>Task register</h2>
+    <p class="stage-note"><!-- SLOT: titles verbatim where the story names them; the rest follow the project's existing naming; existing constants or route names reused. --></p>
+    <div class="scroller"><table>
+      <thead><tr><th>Task</th><th>Title</th><th>Name in code</th><th>Source</th><th>Role</th></tr></thead>
+      <tbody><tr><td class="mono">{{IDs}}</td><td class="tt">{{title}}</td><td class="mono">{{CONSTANT, route or class}}</td><td><span class="stat wait">new · in story</span><!-- or <span class="stat ok">exists</span> --></td><td>{{role}}</td></tr></tbody>
+    </table></div>
+  </section>
+
+  <section class="tables" id="rules" style="margin-top:48px">
+    <h2>Rules the screens and the backend enforce</h2>
+    <div class="scroller"><table>
+      <thead><tr><th>Rule</th><th>Source</th><th>Tasks</th></tr></thead>
+      <tbody><tr><td class="what">{{rule}}</td><td class="st">AC {{…}}</td><td class="mono ids">{{IDs}}</td></tr></tbody>
+    </table></div>
+  </section>
+
+  <section class="tables" id="coverage" style="margin-top:48px">
+    <h2>Requirement coverage</h2>
+    <p class="stage-note"><!-- SLOT: every acceptance criterion (and every mockup screen) maps to a task; say the totals. --></p>
+    <div class="scroller"><table>
+      <thead><tr><th>Criterion</th><th>Text</th><th>Tasks</th><th>Mockup</th></tr></thead>
+      <tbody><tr><td class="mono">AC {{n}}</td><td class="st">{{criterion, verbatim}}</td><td class="mono ids">{{IDs}}</td><td class="mono ids">S{{…}}</td></tr></tbody>
+    </table></div>
+  </section>
+
+  <section class="tables" id="reuse" style="margin-top:48px">
+    <h2>Existing code it builds on</h2>
+    <div class="scroller"><table>
+      <thead><tr><th>Component or module</th><th>Where</th><th>Status</th><th>How the story uses it</th></tr></thead>
+      <tbody><tr><td class="cmp">{{Name}}</td><td class="mono">{{path in the repo}}</td><td><span class="stat ext">extend</span><!-- or <span class="stat ok">reuse</span> --></td><td class="what">{{how}}</td></tr></tbody>
+    </table></div>
+  </section>
+
+  <section class="tables" id="screens">
+    <h2>The screens and services behind the tasks</h2>
+    <div class="scroller"><table>
+      <thead><tr><th>Screen or service</th><th>Serves</th><th>Status</th><th>What it does</th></tr></thead>
+      <tbody><tr><td class="cmp">{{Name}}</td><td>{{IDs}}</td><td><span class="stat wait">new</span></td><td class="what">{{what}}</td></tr></tbody>
+    </table></div>
+    <h2 style="margin-top:34px">Roles</h2>
+    <div class="scroller"><table>
+      <thead><tr><th>Role</th><th>Name in code</th><th>Sees</th></tr></thead>
+      <tbody><tr><td>{{role}}</td><td class="mono">{{ROLE_…}}</td><td>{{tasks}}</td></tr></tbody>
+    </table></div>
+    <div class="aside" id="confirm">
+      <h3>To confirm</h3>
+      <ol class="qs">
+        <li><!-- SLOT: one numbered open question or conflict per item: what is unclear, the criteria or tasks it touches, "Ask: <owner>" (Product, Backend, Design, …), and the map's choice in the meantime. --></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="tables" id="prompt" style="margin-top:48px">
+    <h2>Build prompt</h2>
+    <p class="stage-note"><!-- SLOT: one build prompt builds the whole story, section by section, in a new Claude Code session on the story's branch; a long story resumes from PROGRESS.md on the next Start development. Then one line with its size, e.g. "One build prompt for the whole story: 9 tasks, 4 new screens, sections B to D." --></p>
+    <div class="scroller"><table>
+      <thead><tr><th>Prompt</th><th>Sections</th><th>Tasks</th><th>Criteria</th><th>Mockup screens</th><th>New components</th><th>Likely, with buffer</th></tr></thead>
+      <tbody><tr><td><a href="#prompt-m1"><b>The whole story</b></a><br>{{one line}}</td><td><b>{{first}}–{{last}}</b> {{Sections}}</td><td class="mono">{{n}}</td><td class="mono">{{n}}</td><td class="mono">{{n}}</td><td><code>{{Components}}</code></td><td class="mono">about {{n}} working days, complete by {{likely date}}</td></tr></tbody>
+    </table></div>
+    <!-- One prompt only: never split the story into modules. -->
+    <h3 id="prompt-m1" style="margin-top:28px">The whole story: {{sections}}</h3>
+    <pre class="model prompt" id="buildPrompt1">{{the filled build prompt from build-prompt-template.md, HTML-escaped}}</pre>
+    <div class="copy-row"><button type="button" class="copy-btn" data-target="buildPrompt1">Copy the build prompt</button><span>{{n}} words</span></div>
+  </section>
+
+  <div class="fine">
+    <b>Sources.</b> <!-- SLOT: each source with how it was read: the story's link (through the Atlassian connector, another connector, WebFetch, or text pasted by the user), the requirements file and its date, the mockup's screens; what was checked verbatim. -->
+    <b>Layers.</b> <!-- SLOT: what the frontend owns, what the backend and integrations own, and where the map proposes names that still need confirming. -->
+  </div>
+</div>
+<script>
+(function () {
+  document.querySelectorAll('.copy-btn[data-target]').forEach(function (b) {
+    var p = document.getElementById(b.getAttribute('data-target')), label = b.textContent;
+    if (!p) return;
+    function done(m) { b.textContent = m; setTimeout(function () { b.textContent = label; }, 1800); }
+    function select() {
+      var r = document.createRange(); r.selectNodeContents(p);
+      var s = window.getSelection(); s.removeAllRanges(); s.addRange(r);
+      try { document.execCommand('copy') ? done('Copied') : done('Selected: press Ctrl+C'); } catch (e) { done('Selected: press Ctrl+C'); }
+    }
+    b.addEventListener('click', function () {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(p.textContent).then(function () { done('Copied'); }, select);
+      } else { select(); }
+    });
+  });
+})();
+</script>

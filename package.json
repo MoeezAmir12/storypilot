@@ -1,0 +1,16 @@
+{
+  "name": "storypilot",
+  "version": "1.0.0",
+  "description": "Turns any user story into a checked task plan, a spec and one build prompt for Claude Code, with a local dashboard.",
+  "license": "MIT",
+  "author": "Moeez Amir",
+  "private": true,
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "start": "node dashboard/server.cjs",
+    "demo": "node dashboard/server.cjs --demo",
+    "setup": "node install.cjs",
+    "test": "node --test"
+  },
+  "keywords": ["claude-code", "user-stories", "jira", "confluence", "planning", "agents"]
+}
