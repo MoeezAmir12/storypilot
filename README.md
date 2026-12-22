@@ -12,7 +12,34 @@ A local dashboard shows every story, what has been made for it, and where its de
 
 ![The StoryPilot dashboard in demo mode, listing the stories of a fictional shop](docs/dashboard.png)
 
-The stories in the screenshot are invented. See what a finished plan looks like in [docs/examples/refund-request](docs/examples/refund-request): the [story](docs/examples/refund-request/story.md), its [models doc](docs/examples/refund-request/models-doc.md) and its task plan map (`task-map.html`, open it in a browser).
+The stories in the screenshots are invented. See what a finished plan looks like in [docs/examples/refund-request](docs/examples/refund-request): the [story](docs/examples/refund-request/story.md), its [models doc](docs/examples/refund-request/models-doc.md) and its task plan map (`task-map.html`, open it in a browser).
+
+## From the story to the screen
+
+<table>
+<tr>
+<td width="50%"><img src="docs/screens/01-ask.png" alt="A story card waiting for an answer, with the buttons Plan it and Dismiss"></td>
+<td width="50%"><img src="docs/screens/02-url.png" alt="A story read from a pasted link, with its title and text"></td>
+</tr>
+<tr>
+<td width="50%"><img src="docs/screens/03-map.png" alt="Part of the task plan map: each task with its role, buttons and status"></td>
+<td width="50%"><img src="docs/screens/04-spec.png" alt="Part of the models doc: frontend, backend, workflow and product for each task"></td>
+</tr>
+<tr>
+<td width="50%"><img src="docs/screens/05-dates.png" alt="The best, likely and worst completion dates, in working days"></td>
+<td width="50%"><img src="docs/screens/06-questions.png" alt="The open questions, filtered by who can answer, one marked as blocking"></td>
+</tr>
+<tr>
+<td width="50%"><img src="docs/screens/07-dev.png" alt="The Start development dialog with the build prompt, the branch and the project folder"></td>
+<td width="50%"><img src="docs/screens/08-progress.png" alt="A story in development, with its branch and the last complete section"></td>
+</tr>
+<tr>
+<td width="50%"><img src="docs/screens/09-app.png" alt="The sample story’s Review refund request screen in Angular"></td>
+<td width="50%"><img src="docs/screens/10-tests.png" alt="The test run of the sample screens, 8 of 8 passed"></td>
+</tr>
+</table>
+
+The last two are from a small Angular app written from the sample plan. Its code is not in this repository.
 
 ## Try it in a minute
 
