@@ -1860,9 +1860,10 @@ function claudeAction(body) {
 const LOCAL_FILE_RE = /^\/files\/([a-z0-9]+(?:-[a-z0-9]+)*)\/([A-Za-z0-9._-]+\.(?:html|md))$/;
 const escHtml = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
-/** A small Markdown page: headings, lists, tables, code fences and inline code, bold and links; everything escaped. */
+/** A small Markdown page: headings, lists, tables, code fences and inline code, bold, italics and links; everything escaped. */
 function markdownPage(title, md) {
   const inline = s => escHtml(s).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>')
+    .replace(/(^|[\s(])\*([^*\s][^*]*)\*(?=[\s).,;:]|$)/g, '$1<i>$2</i>')
     .replace(/\[([^\]]+)\]\((https:\/\/[^)\s]+)\)/g, '<a href="$2" rel="noopener">$1</a>');
   const out = [];
   let fence = false, list = null, table = false;

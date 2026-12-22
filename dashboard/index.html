@@ -1428,7 +1428,7 @@ dialog.wide{width:min(780px,calc(100vw - 32px))}
         el('h3', { text: g[1] + ' · ' + g[2] + ' (' + items.length + ')' }),
         el('ol', null, items.map(function (q) {
           return el('li', { class: 'q' }, [el('span', { class: 'qid', text: q.id }), el('div', null, [
-            el('p', { text: q.text }),
+            el('p', { text: q.text.replace(/(^|[\s(])\*([^*\s][^*]*)\*/g, '$1$2') }),
             el('div', { class: 'qmeta' }, [el('span', { class: 'small', text: 'Ask' })]
               .concat(q.askOf.map(function (w) { return el('span', { class: 'who', text: w }); }))
               .concat([q.blocking ? el('span', { class: 'pill wait', text: 'Blocking' }) : null,

@@ -68,7 +68,10 @@ test('local artifacts are served sandboxed, and nothing outside a story\'s folde
   assert.equal(map.status, 200);
   assert.match(map.headers['content-security-policy'], /^sandbox /);
   assert.doesNotMatch(map.headers['content-security-policy'], /allow-same-origin/);
-  assert.match((await ask('GET', '/files/shop-142/models-doc.md')).text, /Models by task title/);
+  const doc = (await ask('GET', '/files/shop-142/models-doc.md')).text;
+  assert.match(doc, /Models by task title/);
+  assert.match(doc, /<i>\(proposed\)<\/i>/);
+  assert.doesNotMatch(doc, /\*\(proposed\)\*/);
   for (const bad of ['/files/shop-142/..%2f..%2fconfig.json', '/files/../state.json', '/files/shop-142/state.json', '/files/unknown/task-map.html', '/server.cjs', '/state/state.json']) assert.equal((await ask('GET', bad)).status, 404, bad);
 });
 
